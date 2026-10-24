@@ -15,7 +15,7 @@ import { docTypeLabel, evaluateChecklist, needsHumanReview, nextCaseStatus, read
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/readiness")({
-  validateSearch: (s: Record<string, unknown>): { caseId?: string } => ({ caseId: typeof s.caseId === "string" ? s.caseId : undefined }),
+  validateSearch: (s: Record<string, unknown>): { caseId?: string | undefined } => ({ caseId: typeof s["caseId"] === "string" ? s["caseId"] : undefined }),
   head: () => ({
     meta: [
       { title: "Readiness checker — Care Catalyst" },
@@ -66,20 +66,20 @@ function Readiness({ caseId }: { caseId: string }) {
   async function save() {
     const status = c!.status === "under_review" || c!.status === "review_complete" ? c!.status : nextCaseStatus(rows);
     const { error } = await supabase.from("cases").update({ readiness_score: score, status, needs_human_review: human }).eq("id", caseId);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     if (user) await supabase.from("activity_log").insert({ case_id: caseId, actor_id: user.id, kind: "validation", message: `Readiness updated to ${score}%` });
     qc.invalidateQueries();
     toast.success("Readiness saved");
   }
   async function requestReview() {
     const { error } = await supabase.from("cases").update({ needs_human_review: true }).eq("id", caseId);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries();
     toast.success("Sent for human review");
   }
   async function toggle(id: string, done: boolean) {
     const { error } = await supabase.from("action_items").update({ done }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["case", caseId] });
   }
 

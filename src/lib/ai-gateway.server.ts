@@ -37,7 +37,7 @@ export async function analyzeDocumentWithAI(args: {
   caseContext: string;
   checklistGuidance: string;
 }): Promise<Analysis> {
-  const apiKey = process.env.LOVABLE_API_KEY;
+  const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) throw new Error("AI is not configured");
   const provider = createOpenAI({
     baseURL: "https://ai.gateway.lovable.dev/v1",
@@ -52,7 +52,7 @@ export async function analyzeDocumentWithAI(args: {
       : ({ type: "image", image: new URL(`data:${args.mime};base64,${args.base64}`) } as const);
 
   const result = streamText({
-    model: provider.responses("openai/gpt-6-astra"),
+    model: provider.responses("openai/gpt-6-astra") as never,
     instructions:
       "You help Indian patients prepare documents for health-insurance cashless pre-authorisation. " +
       "Check whether the uploaded document is the expected type, is readable, and is consistent with the case details " +

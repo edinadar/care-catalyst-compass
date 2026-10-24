@@ -17,7 +17,7 @@ import { ACCEPTED_MIME, DOC_TYPES, docTypeLabel } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/upload")({
-  validateSearch: (s: Record<string, unknown>): { caseId?: string } => ({ caseId: typeof s.caseId === "string" ? s.caseId : undefined }),
+  validateSearch: (s: Record<string, unknown>): { caseId?: string | undefined } => ({ caseId: typeof s["caseId"] === "string" ? s["caseId"] : undefined }),
   head: () => ({
     meta: [
       { title: "Upload documents — Care Catalyst" },
@@ -81,14 +81,14 @@ function CaseUploads({ caseId }: { caseId: string }) {
 
   async function upload() {
     if (!file || !user) return;
-    if (!ACCEPTED_MIME.includes(file.type)) return toast.error("Only PDF, JPG or PNG files are supported.");
-    if (file.size > 10 * 1024 * 1024) return toast.error("File is larger than 10 MB.");
+    if (!ACCEPTED_MIME.includes(file.type)) { toast.error("Only PDF, JPG or PNG files are supported."); return; }
+    if (file.size > 10 * 1024 * 1024) { toast.error("File is larger than 10 MB."); return; }
     setBusy("upload");
     const path = `${caseId}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "_")}`;
     const up = await supabase.storage.from("case-documents").upload(path, file, { contentType: file.type });
     if (up.error) {
       setBusy(null);
-      return toast.error(up.error.message);
+      { toast.error(up.error.message); return; }
     }
     const { data: doc, error } = await supabase
       .from("documents")
@@ -97,7 +97,7 @@ function CaseUploads({ caseId }: { caseId: string }) {
       .single();
     if (error) {
       setBusy(null);
-      return toast.error(error.message);
+      { toast.error(error.message); return; }
     }
     await supabase.from("activity_log").insert({ case_id: caseId, actor_id: user.id, kind: "upload", message: `Uploaded ${docTypeLabel(docType)}: ${file.name}` });
     setFile(null);
@@ -106,7 +106,7 @@ function CaseUploads({ caseId }: { caseId: string }) {
 
   async function view(path: string) {
     const { data: s, error } = await supabase.storage.from("case-documents").createSignedUrl(path, 60);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     window.open(s.signedUrl, "_blank", "noopener");
   }
 

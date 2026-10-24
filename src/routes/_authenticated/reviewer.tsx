@@ -71,10 +71,10 @@ function ReviewPanel({ caseId }: { caseId: string }) {
   async function submit() {
     if (!user) return;
     const up = await supabase.from("cases").update({ status: status as never, needs_human_review: status === "review_complete" ? false : c.needs_human_review }).eq("id", caseId);
-    if (up.error) return toast.error(up.error.message);
+    if (up.error) { toast.error(up.error.message); return; }
     if (note.trim()) {
-      const n = await supabase.from("reviewer_notes").insert({ case_id: caseId, reviewer_id: user.id, reviewer_name: user.email, note, status_set: status as never });
-      if (n.error) return toast.error(n.error.message);
+      const n = await supabase.from("reviewer_notes").insert({ case_id: caseId, reviewer_id: user.id, reviewer_name: user.email ?? null, note, status_set: status as never });
+      if (n.error) { toast.error(n.error.message); return; }
     }
     await supabase.from("activity_log").insert({ case_id: caseId, actor_id: user.id, kind: "review", message: `Reviewer set status: ${status.replace(/_/g, " ")}` });
     setNote("");

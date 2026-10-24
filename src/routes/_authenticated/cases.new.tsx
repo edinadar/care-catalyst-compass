@@ -47,19 +47,19 @@ function NewCase() {
       .from("cases")
       .insert({
         patient_user_id: user.id,
-        patient_name: form.patient_name,
-        hospital: form.hospital,
-        insurer: form.insurer,
-        tpa: form.tpa || null,
-        policy_number: form.policy_number || null,
-        admission_date: form.admission_date || null,
-        procedure_name: form.procedure_name || null,
-        estimated_cost: form.estimated_cost ? Number(form.estimated_cost) : null,
+        patient_name: form["patient_name"] ?? "",
+        hospital: form["hospital"] ?? "",
+        insurer: form["insurer"] ?? "",
+        tpa: form["tpa"] || null,
+        policy_number: form["policy_number"] || null,
+        admission_date: form["admission_date"] || null,
+        procedure_name: form["procedure_name"] || null,
+        estimated_cost: form["estimated_cost"] ? Number(form["estimated_cost"]) : null,
       })
       .select()
       .single();
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await supabase.from("activity_log").insert({ case_id: data.id, actor_id: user.id, kind: "case", message: `Case created for ${data.patient_name}` });
     qc.invalidateQueries();
     toast.success("Case created");

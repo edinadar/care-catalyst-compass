@@ -13,15 +13,15 @@ import { activityQuery, allValidationsQuery, casesQuery, checklistsQuery } from 
 import { CASE_STATUS_LABEL, evaluateChecklist, type DocStatus } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
 
-type Search = { q?: string; hospital?: string; insurer?: string; tpa?: string; status?: string };
+type Search = { q?: string | undefined; hospital?: string | undefined; insurer?: string | undefined; tpa?: string | undefined; status?: string | undefined };
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   validateSearch: (s: Record<string, unknown>): Search => ({
-    q: typeof s.q === "string" ? s.q : undefined,
-    hospital: typeof s.hospital === "string" ? s.hospital : undefined,
-    insurer: typeof s.insurer === "string" ? s.insurer : undefined,
-    tpa: typeof s.tpa === "string" ? s.tpa : undefined,
-    status: typeof s.status === "string" ? s.status : undefined,
+    q: typeof s["q"] === "string" ? s["q"] : undefined,
+    hospital: typeof s["hospital"] === "string" ? s["hospital"] : undefined,
+    insurer: typeof s["insurer"] === "string" ? s["insurer"] : undefined,
+    tpa: typeof s["tpa"] === "string" ? s["tpa"] : undefined,
+    status: typeof s["status"] === "string" ? s["status"] : undefined,
   }),
   head: () => ({
     meta: [
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       context.queryClient.ensureQueryData(activityQuery),
     ]),
   component: Dashboard,
-  errorComponent: ({ error }) => <div className="p-8 text-danger">{error.message}</div>,
+  errorComponent: ({ error }) => <div className="p-8 text-danger">{(error as Error).message}</div>,
 });
 
 function Dashboard() {
@@ -223,7 +223,7 @@ function Dashboard() {
   );
 }
 
-function FilterSelect({ label, value, options, labels, onChange }: { label: string; value?: string; options: string[]; labels?: Record<string, string>; onChange: (v: string) => void }) {
+function FilterSelect({ label, value, options, labels, onChange }: { label: string; value?: string | undefined; options: string[]; labels?: Record<string, string> | undefined; onChange: (v: string) => void }) {
   return (
     <Select value={value ?? "all"} onValueChange={onChange}>
       <SelectTrigger><SelectValue placeholder={label} /></SelectTrigger>

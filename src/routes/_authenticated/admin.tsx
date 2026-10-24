@@ -56,7 +56,7 @@ function Users() {
     const r = on
       ? await supabase.from("user_roles").insert({ user_id: uid, role })
       : await supabase.from("user_roles").delete().eq("user_id", uid).eq("role", role);
-    if (r.error) return toast.error(r.error.message);
+    if (r.error) { toast.error(r.error.message); return; }
     qc.invalidateQueries({ queryKey: ["profiles"] });
   }
   return (
@@ -84,7 +84,7 @@ function Assign() {
   const reviewers = users.filter((u) => u.roles.includes("reviewer"));
   async function assign(id: string, rid: string) {
     const { error } = await supabase.from("cases").update({ assigned_reviewer_id: rid === "none" ? null : rid }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries();
     toast.success("Reviewer assigned");
   }
@@ -115,7 +115,7 @@ function Checklists() {
   const refresh = () => qc.invalidateQueries({ queryKey: ["checklists"] });
 
   async function addList() {
-    if (!newList.entity_name || !newList.source) return toast.error("Name and source are required");
+    if (!newList.entity_name || !newList.source) { toast.error("Name and source are required"); return; }
     const { error } = await supabase.from("checklists").insert({
       name: `${newList.entity_name} checklist`,
       entity_name: newList.entity_name,
@@ -124,7 +124,7 @@ function Checklists() {
       source_date: new Date().toISOString().slice(0, 10),
       is_demo: false,
     });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setNewList({ entity_name: "", scope_type: "hospital", source: "" });
     refresh();
   }
@@ -132,13 +132,13 @@ function Checklists() {
     const it = newItem[listId];
     if (!it?.label) return;
     const { error } = await supabase.from("checklist_items").insert({ checklist_id: listId, doc_type: it.doc_type || "reports", label: it.label, sort_order: 99 });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setNewItem({ ...newItem, [listId]: { doc_type: "reports", label: "" } });
     refresh();
   }
   async function del(id: string) {
     const { error } = await supabase.from("checklist_items").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     refresh();
   }
 
