@@ -1,0 +1,1 @@
+alter table public.cases add column discharge_date date;
