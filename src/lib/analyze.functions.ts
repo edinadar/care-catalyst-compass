@@ -1,0 +1,77 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+export const analyzeDocument = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { documentId: string }) => input)
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: doc, error } = await supabase.from("documents").select("*").eq("id", data.documentId).single();
+    if (error || !doc) throw new Error("Document not found");
+    if (!doc.storage_path || !doc.mime_type) throw new Error("No file to analyse");
+
+    const { data: c } = await supabase.from("cases").select("*").eq("id", doc.case_id).single();
+    if (!c) throw new Error("Case not found");
+
+    const { data: lists } = await supabase
+      .from("checklists")
+      .select("entity_name, checklist_items(doc_type,label,guidance)")
+      .in("entity_name", [c.hospital, c.insurer, c.tpa ?? ""]);
+    const guidance = (lists ?? [])
+      .flatMap((l) => (l.checklist_items ?? []).filter((i) => i.doc_type === doc.doc_type).map((i) => `${l.entity_name}: ${i.label} — ${i.guidance ?? ""}`))
+      .join("; ");
+
+    const { data: file, error: dlErr } = await supabase.storage.from("case-documents").download(doc.storage_path);
+    if (dlErr || !file) throw new Error("Could not read the file");
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    const base64 = btoa(bin);
+
+    const { analyzeDocumentWithAI } = await import("./ai-gateway.server");
+    let analysis;
+    try {
+      analysis = await analyzeDocumentWithAI({
+        base64,
+        mime: doc.mime_type,
+        fileName: doc.file_name ?? "document",
+        expectedDocType: doc.doc_type,
+        caseContext: `Patient ${c.patient_name}; hospital ${c.hospital}; insurer ${c.insurer}; TPA ${c.tpa ?? "none"}; policy ${c.policy_number ?? "unknown"}; admission ${c.admission_date ?? "unknown"}; procedure ${c.procedure_name ?? "unknown"}; estimate ₹${c.estimated_cost ?? "unknown"}`,
+        checklistGuidance: guidance || "No specific guidance",
+      });
+    } catch (e: unknown) {
+      const status = (e as { statusCode?: number })?.statusCode;
+      if (status === 402) throw new Error("AI credits have run out. Add credits in Settings → Plans & credits.");
+      if (status === 429) throw new Error("The AI is busy right now. Please try again in a minute.");
+      throw new Error("AI analysis failed. Please try again later.");
+    }
+
+    // Low-confidence results are treated as Unclear and routed to a person.
+    const status = analysis.confidence < 0.5 && analysis.status !== "missing" ? "unclear" : analysis.status;
+
+    await supabase.from("documents").update({ status, ai_summary: analysis.summary }).eq("id", doc.id);
+    const issues = analysis.issues.length ? analysis.issues : [{ issue: null as string | null, explanation: analysis.summary }];
+    await supabase.from("validation_results").insert(
+      issues.map((i) => ({
+        case_id: c.id,
+        document_id: doc.id,
+        doc_type: doc.doc_type,
+        status,
+        issue: i.issue,
+        explanation: i.explanation,
+        source: "ai",
+        confidence: analysis.confidence,
+      })),
+    );
+    if (analysis.actions.length) {
+      await supabase.from("action_items").insert(analysis.actions.map((a) => ({ case_id: c.id, ...a })));
+    }
+    if (status === "unclear") await supabase.from("cases").update({ needs_human_review: true }).eq("id", c.id);
+    await supabase.from("activity_log").insert({
+      case_id: c.id,
+      actor_id: userId,
+      kind: "validation",
+      message: `AI checked ${doc.file_name}: ${status.replace("_", " ")}`,
+    });
+    return { status, summary: analysis.summary, issues: analysis.issues, actions: analysis.actions };
+  });

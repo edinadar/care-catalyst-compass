@@ -1,24 +1,60 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { CheckCircle2, FileSearch, ListChecks, UserCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Disclaimer } from "@/components/care/badges";
+import hero from "@/assets/hero.jpg";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Care Catalyst — Cashless pre-authorisation document prep" },
+      { name: "description", content: "Get your insurance card, ID, pre-auth form, reports and cost estimate ready for cashless hospital admission." },
+      { property: "og:title", content: "Care Catalyst — Cashless pre-authorisation document prep" },
+      { property: "og:description", content: "AI-assisted checklists that help patients prepare cashless pre-authorisation documents." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const features = [
+  { icon: ListChecks, title: "Hospital & insurer checklists", text: "Know exactly which documents Max Healthcare, ICICI Lombard and your TPA ask for." },
+  { icon: FileSearch, title: "AI document check", text: "Upload PDF, JPG or PNG files. We flag what's missing, unclear or inconsistent — in plain words." },
+  { icon: CheckCircle2, title: "Action checklist", text: "A short to-do list so you know what to fix before you reach the insurance desk." },
+  { icon: UserCheck, title: "Human review", text: "Anything unclear is routed to a claims reviewer instead of guessed." },
+];
+
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main>
+      <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
+        <div>
+          <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-primary">Cashless pre-authorisation, prepared</p>
+          <h1 className="text-4xl font-bold leading-tight md:text-5xl">Walk into admission with every document ready.</h1>
+          <p className="mt-4 max-w-lg text-lg text-muted-foreground">
+            Care Catalyst checks your insurance card, ID, pre-auth form, prescriptions, reports and cost estimate against
+            your hospital and insurer's checklist.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild size="lg"><Link to="/dashboard">Open dashboard</Link></Button>
+            <Button asChild size="lg" variant="outline"><Link to="/auth">Create an account</Link></Button>
+          </div>
+          <Disclaimer className="mt-8 max-w-lg" />
+        </div>
+        <img src={hero} alt="Patient at a hospital insurance desk with documents" className="aspect-[4/3] w-full rounded-2xl object-cover shadow-card" />
+      </section>
+      <section className="border-t bg-card">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
+          {features.map((f) => (
+            <div key={f.title}>
+              <f.icon className="h-6 w-6 text-primary" />
+              <h3 className="mt-3 font-semibold">{f.title}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{f.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </main>
   );
 }
