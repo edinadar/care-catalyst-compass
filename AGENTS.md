@@ -8,3 +8,10 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Care Catalyst architecture
+- Access control lives in database RLS (cases/documents/etc. via can_view_case/can_edit_case, roles in user_roles + has_role); UI queries never filter by role. Why: backend must enforce permissions.
+- Demo rows use is_demo=true: readable by every signed-in user, editable only by admins. Why: shared fictional sample case.
+- A guard_case_update trigger stops non-admins from changing ownership or reviewer assignment, and stops non-assigned users from setting review statuses.
+- Readiness rules are pure functions in src/lib/readiness.ts with tests beside them. AI document analysis runs in a server function (src/lib/analyze.functions.ts) that acts as the signed-in user.
+- Uploaded files go in the private case-documents bucket at path <case_id>/<file>; storage policies reuse the case access functions.
