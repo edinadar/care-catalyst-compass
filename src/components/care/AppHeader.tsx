@@ -14,6 +14,7 @@ export function AppHeader() {
   const [open, setOpen] = useState(false);
 
   const links = [
+    { to: "/portal", label: "My Portal" },
     { to: "/dashboard", label: "Dashboard" },
     { to: "/cases/new", label: "Create Case" },
     { to: "/upload", label: "Upload" },
