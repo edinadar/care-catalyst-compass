@@ -118,10 +118,10 @@ function Dashboard() {
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search patient" className="pl-8" value={search.q ?? ""} onChange={(e) => set("q", e.target.value)} />
           </div>
-          <FilterSelect label="Hospital" value={search.hospital} options={uniq("hospital")} onChange={(v) => set("hospital", v)} />
-          <FilterSelect label="Insurer" value={search.insurer} options={uniq("insurer")} onChange={(v) => set("insurer", v)} />
-          <FilterSelect label="TPA" value={search.tpa} options={uniq("tpa")} onChange={(v) => set("tpa", v)} />
-          <FilterSelect label="Status" value={search.status} options={Object.keys(CASE_STATUS_LABEL)} labels={CASE_STATUS_LABEL} onChange={(v) => set("status", v)} />
+          <FilterSelect label="Hospital" allLabel="All hospitals" value={search.hospital} options={uniq("hospital")} onChange={(v) => set("hospital", v)} />
+          <FilterSelect label="Insurer" allLabel="All insurers" value={search.insurer} options={uniq("insurer")} onChange={(v) => set("insurer", v)} />
+          <FilterSelect label="TPA" allLabel="All TPAs" value={search.tpa} options={uniq("tpa")} onChange={(v) => set("tpa", v)} />
+          <FilterSelect label="Status" allLabel="All statuses" value={search.status} options={Object.keys(CASE_STATUS_LABEL)} labels={CASE_STATUS_LABEL} onChange={(v) => set("status", v)} />
         </div>
         <div className="overflow-x-auto">
           <Table>
@@ -182,16 +182,21 @@ function Dashboard() {
               <ul className="mt-4 divide-y">
                 {l.checklist_items.map((i) => {
                   const counts = rel.map((p) => p.rows.find((r) => r.doc_type === i.doc_type)?.status).filter(Boolean) as DocStatus[];
-                  const worst = (["missing", "unclear", "needs_attention", "present"] as DocStatus[]).find((s) => counts.includes(s));
+                  const tally = (["present", "needs_attention", "unclear", "missing"] as DocStatus[]).map((s) => [s, counts.filter((x) => x === s).length] as const).filter(([, n]) => n > 0);
                   return (
-                    <li key={i.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                    <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                       <span>{i.label}</span>
-                      {worst ? <StatusBadge status={worst} /> : <span className="text-xs text-muted-foreground">No case</span>}
+                      <span className="flex flex-wrap gap-1">
+                        {tally.length === 0 && <span className="text-xs text-muted-foreground">No case</span>}
+                        {tally.map(([st, n]) => (
+                          <span key={st} className="flex items-center gap-1"><StatusBadge status={st} />{rel.length > 1 && <span className="text-xs text-muted-foreground">×{n}</span>}</span>
+                        ))}
+                      </span>
                     </li>
                   );
                 })}
               </ul>
-              <p className="mt-2 text-[11px] text-muted-foreground">Shows the least-ready status across {rel.length} visible case(s). Simulated results for demo data.</p>
+              <p className="mt-2 text-[11px] text-muted-foreground">Counts across {rel.length} visible case(s). Simulated results for demo data.</p>
             </Card>
           );
         })}
@@ -223,12 +228,12 @@ function Dashboard() {
   );
 }
 
-function FilterSelect({ label, value, options, labels, onChange }: { label: string; value?: string | undefined; options: string[]; labels?: Record<string, string> | undefined; onChange: (v: string) => void }) {
+function FilterSelect({ label, allLabel, value, options, labels, onChange }: { label: string; allLabel: string; value?: string | undefined; options: string[]; labels?: Record<string, string> | undefined; onChange: (v: string) => void }) {
   return (
     <Select value={value ?? "all"} onValueChange={onChange}>
       <SelectTrigger><SelectValue placeholder={label} /></SelectTrigger>
       <SelectContent>
-        <SelectItem value="all">All {label.toLowerCase()}s</SelectItem>
+        <SelectItem value="all">{allLabel}</SelectItem>
         {options.map((o) => <SelectItem key={o} value={o}>{labels?.[o] ?? o}</SelectItem>)}
       </SelectContent>
     </Select>
