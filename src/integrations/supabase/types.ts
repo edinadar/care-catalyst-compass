@@ -14,16 +14,416 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      action_items: {
+        Row: {
+          case_id: string
+          created_at: string
+          detail: string | null
+          done: boolean
+          id: string
+          priority: string
+          title: string
+        }
+        Insert: {
+          case_id: string
+          created_at?: string
+          detail?: string | null
+          done?: boolean
+          id?: string
+          priority?: string
+          title: string
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          detail?: string | null
+          done?: boolean
+          id?: string
+          priority?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "action_items_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      activity_log: {
+        Row: {
+          actor_id: string | null
+          case_id: string
+          created_at: string
+          id: string
+          kind: string
+          message: string
+        }
+        Insert: {
+          actor_id?: string | null
+          case_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          message: string
+        }
+        Update: {
+          actor_id?: string | null
+          case_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          message?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_log_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cases: {
+        Row: {
+          admission_date: string | null
+          assigned_reviewer_id: string | null
+          created_at: string
+          estimated_cost: number | null
+          hospital: string
+          id: string
+          insurer: string
+          is_demo: boolean
+          needs_human_review: boolean
+          patient_name: string
+          patient_user_id: string | null
+          policy_number: string | null
+          procedure_name: string | null
+          readiness_score: number
+          status: Database["public"]["Enums"]["case_status"]
+          tpa: string | null
+          updated_at: string
+        }
+        Insert: {
+          admission_date?: string | null
+          assigned_reviewer_id?: string | null
+          created_at?: string
+          estimated_cost?: number | null
+          hospital: string
+          id?: string
+          insurer: string
+          is_demo?: boolean
+          needs_human_review?: boolean
+          patient_name: string
+          patient_user_id?: string | null
+          policy_number?: string | null
+          procedure_name?: string | null
+          readiness_score?: number
+          status?: Database["public"]["Enums"]["case_status"]
+          tpa?: string | null
+          updated_at?: string
+        }
+        Update: {
+          admission_date?: string | null
+          assigned_reviewer_id?: string | null
+          created_at?: string
+          estimated_cost?: number | null
+          hospital?: string
+          id?: string
+          insurer?: string
+          is_demo?: boolean
+          needs_human_review?: boolean
+          patient_name?: string
+          patient_user_id?: string | null
+          policy_number?: string | null
+          procedure_name?: string | null
+          readiness_score?: number
+          status?: Database["public"]["Enums"]["case_status"]
+          tpa?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      checklist_items: {
+        Row: {
+          checklist_id: string
+          doc_type: string
+          guidance: string | null
+          id: string
+          label: string
+          required: boolean
+          sort_order: number
+        }
+        Insert: {
+          checklist_id: string
+          doc_type: string
+          guidance?: string | null
+          id?: string
+          label: string
+          required?: boolean
+          sort_order?: number
+        }
+        Update: {
+          checklist_id?: string
+          doc_type?: string
+          guidance?: string | null
+          id?: string
+          label?: string
+          required?: boolean
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checklist_items_checklist_id_fkey"
+            columns: ["checklist_id"]
+            isOneToOne: false
+            referencedRelation: "checklists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checklists: {
+        Row: {
+          created_at: string
+          entity_name: string
+          id: string
+          is_demo: boolean
+          name: string
+          scope_type: string
+          source: string
+          source_date: string
+        }
+        Insert: {
+          created_at?: string
+          entity_name: string
+          id?: string
+          is_demo?: boolean
+          name: string
+          scope_type: string
+          source: string
+          source_date: string
+        }
+        Update: {
+          created_at?: string
+          entity_name?: string
+          id?: string
+          is_demo?: boolean
+          name?: string
+          scope_type?: string
+          source?: string
+          source_date?: string
+        }
+        Relationships: []
+      }
+      documents: {
+        Row: {
+          ai_summary: string | null
+          case_id: string
+          created_at: string
+          doc_type: string
+          file_name: string | null
+          id: string
+          mime_type: string | null
+          size_bytes: number | null
+          status: Database["public"]["Enums"]["doc_status"]
+          storage_path: string | null
+          uploaded_by: string | null
+        }
+        Insert: {
+          ai_summary?: string | null
+          case_id: string
+          created_at?: string
+          doc_type: string
+          file_name?: string | null
+          id?: string
+          mime_type?: string | null
+          size_bytes?: number | null
+          status?: Database["public"]["Enums"]["doc_status"]
+          storage_path?: string | null
+          uploaded_by?: string | null
+        }
+        Update: {
+          ai_summary?: string | null
+          case_id?: string
+          created_at?: string
+          doc_type?: string
+          file_name?: string | null
+          id?: string
+          mime_type?: string | null
+          size_bytes?: number | null
+          status?: Database["public"]["Enums"]["doc_status"]
+          storage_path?: string | null
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documents_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      reviewer_notes: {
+        Row: {
+          case_id: string
+          created_at: string
+          id: string
+          note: string
+          reviewer_id: string | null
+          reviewer_name: string | null
+          status_set: Database["public"]["Enums"]["case_status"] | null
+        }
+        Insert: {
+          case_id: string
+          created_at?: string
+          id?: string
+          note: string
+          reviewer_id?: string | null
+          reviewer_name?: string | null
+          status_set?: Database["public"]["Enums"]["case_status"] | null
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          id?: string
+          note?: string
+          reviewer_id?: string | null
+          reviewer_name?: string | null
+          status_set?: Database["public"]["Enums"]["case_status"] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviewer_notes_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      validation_results: {
+        Row: {
+          case_id: string
+          confidence: number | null
+          created_at: string
+          doc_type: string
+          document_id: string | null
+          explanation: string | null
+          id: string
+          issue: string | null
+          source: string
+          status: Database["public"]["Enums"]["doc_status"]
+        }
+        Insert: {
+          case_id: string
+          confidence?: number | null
+          created_at?: string
+          doc_type: string
+          document_id?: string | null
+          explanation?: string | null
+          id?: string
+          issue?: string | null
+          source?: string
+          status: Database["public"]["Enums"]["doc_status"]
+        }
+        Update: {
+          case_id?: string
+          confidence?: number | null
+          created_at?: string
+          doc_type?: string
+          document_id?: string | null
+          explanation?: string | null
+          id?: string
+          issue?: string | null
+          source?: string
+          status?: Database["public"]["Enums"]["doc_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "validation_results_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "validation_results_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_edit_case: { Args: { _case_id: string }; Returns: boolean }
+      can_view_case: { Args: { _case_id: string }; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "reviewer" | "patient"
+      case_status:
+        | "draft"
+        | "documents_pending"
+        | "ready_for_review"
+        | "under_review"
+        | "needs_info"
+        | "review_complete"
+      doc_status: "present" | "missing" | "needs_attention" | "unclear"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +550,17 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "reviewer", "patient"],
+      case_status: [
+        "draft",
+        "documents_pending",
+        "ready_for_review",
+        "under_review",
+        "needs_info",
+        "review_complete",
+      ],
+      doc_status: ["present", "missing", "needs_attention", "unclear"],
+    },
   },
 } as const
