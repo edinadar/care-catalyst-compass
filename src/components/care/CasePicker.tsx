@@ -5,7 +5,7 @@ import { casesQuery } from "@/lib/queries";
 export function CasePicker({ value, onChange }: { value?: string | undefined; onChange: (id: string) => void }) {
   const { data } = useSuspenseQuery(casesQuery);
   return (
-    <Select value={value} onValueChange={onChange}>
+    <Select {...(value ? { value } : {})} onValueChange={onChange}>
       <SelectTrigger className="w-full sm:w-80 bg-card">
         <SelectValue placeholder="Choose a case" />
       </SelectTrigger>
