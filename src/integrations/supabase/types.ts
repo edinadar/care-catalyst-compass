@@ -92,6 +92,7 @@ export type Database = {
           admission_date: string | null
           assigned_reviewer_id: string | null
           created_at: string
+          discharge_date: string | null
           estimated_cost: number | null
           hospital: string
           id: string
@@ -111,6 +112,7 @@ export type Database = {
           admission_date?: string | null
           assigned_reviewer_id?: string | null
           created_at?: string
+          discharge_date?: string | null
           estimated_cost?: number | null
           hospital: string
           id?: string
@@ -130,6 +132,7 @@ export type Database = {
           admission_date?: string | null
           assigned_reviewer_id?: string | null
           created_at?: string
+          discharge_date?: string | null
           estimated_cost?: number | null
           hospital?: string
           id?: string

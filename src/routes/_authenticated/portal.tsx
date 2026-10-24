@@ -1,0 +1,200 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { z } from "zod";
+import { CalendarDays, ListChecks, ShieldCheck } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DemoBadge, Disclaimer } from "@/components/care/badges";
+import { supabase } from "@/integrations/supabase/client";
+import { casesQuery, checklistsQuery } from "@/lib/queries";
+import { mergeChecklists } from "@/lib/readiness";
+import { useAuth } from "@/lib/auth";
+
+export const Route = createFileRoute("/_authenticated/portal")({
+  head: () => ({
+    meta: [
+      { title: "Patient portal — Care Catalyst" },
+      { name: "description", content: "Enter your insurance details and admission dates to get your document checklist." },
+      { property: "og:title", content: "Patient portal — Care Catalyst" },
+      { property: "og:description", content: "Your personalised cashless pre-authorisation checklist." },
+    ],
+  }),
+  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(casesQuery), context.queryClient.ensureQueryData(checklistsQuery)]),
+  component: Portal,
+});
+
+const schema = z
+  .object({
+    patient_name: z.string().trim().min(1, "Enter the patient's name").max(100),
+    hospital: z.string().trim().min(1, "Choose a hospital").max(100),
+    insurer: z.string().trim().min(1, "Choose an insurer").max(100),
+    tpa: z.string().trim().max(100),
+    policy_number: z.string().trim().max(50),
+    admission_date: z.string().min(1, "Enter the admission date"),
+    discharge_date: z.string(),
+    procedure_name: z.string().trim().max(200),
+  })
+  .refine((v) => !v.discharge_date || v.discharge_date >= v.admission_date, { message: "Discharge must be on or after admission", path: ["discharge_date"] });
+
+type Form = z.input<typeof schema>;
+const blank: Form = { patient_name: "Rahul Sharma", hospital: "Max Healthcare", insurer: "ICICI Lombard", tpa: "", policy_number: "", admission_date: "", discharge_date: "", procedure_name: "" };
+
+function Portal() {
+  const { user } = useAuth();
+  const { data: cases } = useSuspenseQuery(casesQuery);
+  const { data: lists } = useSuspenseQuery(checklistsQuery);
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const mine = cases.filter((c) => c.patient_user_id === user?.id && !c.is_demo);
+  const [editing, setEditing] = useState<string>("new");
+  const [form, setForm] = useState<Form>(blank);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+
+  const byType = (t: string) => [...new Set(lists.filter((l) => l.scope_type === t).map((l) => l.entity_name))];
+  const checklist = useMemo(() => mergeChecklists(lists, [form.hospital, form.insurer, form.tpa]).filter((i) => i.required), [lists, form.hospital, form.insurer, form.tpa]);
+  const usedLists = lists.filter((l) => [form.hospital, form.insurer, form.tpa].map((x) => x.toLowerCase()).includes(l.entity_name.toLowerCase()));
+
+  function pick(id: string) {
+    setEditing(id);
+    setErrors({});
+    const c = mine.find((x) => x.id === id);
+    setForm(
+      c
+        ? { patient_name: c.patient_name, hospital: c.hospital, insurer: c.insurer, tpa: c.tpa ?? "", policy_number: c.policy_number ?? "", admission_date: c.admission_date ?? "", discharge_date: c.discharge_date ?? "", procedure_name: c.procedure_name ?? "" }
+        : blank,
+    );
+  }
+  const set = (k: keyof Form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!user) return;
+    const parsed = schema.safeParse(form);
+    if (!parsed.success) {
+      setErrors(Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])));
+      return;
+    }
+    setErrors({});
+    setBusy(true);
+    const v = parsed.data;
+    const row = { ...v, tpa: v.tpa || null, policy_number: v.policy_number || null, discharge_date: v.discharge_date || null, procedure_name: v.procedure_name || null };
+    const res =
+      editing === "new"
+        ? await supabase.from("cases").insert({ ...row, patient_user_id: user.id }).select("id").single()
+        : await supabase.from("cases").update(row).eq("id", editing).select("id").single();
+    setBusy(false);
+    if (res.error) {
+      toast.error(res.error.message);
+      return;
+    }
+    await supabase.from("activity_log").insert({ case_id: res.data.id, actor_id: user.id, kind: "case", message: editing === "new" ? `Patient portal: case created for ${v.patient_name}` : "Patient portal: details updated" });
+    qc.invalidateQueries();
+    toast.success("Saved — your checklist is ready");
+    navigate({ to: "/readiness", search: { caseId: res.data.id } });
+  }
+
+  return (
+    <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
+      <div className="rounded-2xl bg-hero p-6 text-primary-foreground shadow-card">
+        <p className="text-sm font-semibold opacity-90">Patient portal</p>
+        <h1 className="mt-1 text-2xl font-bold md:text-3xl">Namaste{form.patient_name ? `, ${form.patient_name.split(" ")[0]}` : ""}. Let's get your documents ready.</h1>
+        <p className="mt-2 max-w-2xl text-sm opacity-90">Enter your insurance details and admission dates. Your document checklist fills in automatically from your hospital, insurer and TPA.</p>
+      </div>
+
+      {mine.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm text-muted-foreground">Working on:</span>
+          <Select value={editing} onValueChange={pick}>
+            <SelectTrigger className="w-72 bg-card"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="new">+ New admission</SelectItem>
+              {mine.map((c) => <SelectItem key={c.id} value={c.id}>{c.patient_name} · {c.hospital} · {c.admission_date ?? "no date"}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <Card className="p-6 shadow-card">
+          <form onSubmit={save} className="space-y-6">
+            <section className="space-y-4">
+              <h2 className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4 text-primary" /> Insurance details</h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Patient name" error={errors["patient_name"]}><Input value={form.patient_name} onChange={(e) => set("patient_name")(e.target.value)} /></Field>
+                <Field label="Policy number" error={errors["policy_number"]}><Input placeholder="As on your health card" value={form.policy_number} onChange={(e) => set("policy_number")(e.target.value)} /></Field>
+                <Field label="Insurer" error={errors["insurer"]}><Combo value={form.insurer} options={byType("insurer")} onChange={set("insurer")} placeholder="Insurer name" /></Field>
+                <Field label="TPA (optional)" error={errors["tpa"]}><Combo value={form.tpa} options={byType("tpa")} onChange={set("tpa")} placeholder="Leave blank if none" /></Field>
+              </div>
+            </section>
+            <section className="space-y-4">
+              <h2 className="flex items-center gap-2 font-semibold"><CalendarDays className="h-4 w-4 text-primary" /> Admission</h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Hospital" error={errors["hospital"]}><Combo value={form.hospital} options={byType("hospital")} onChange={set("hospital")} placeholder="Hospital name" /></Field>
+                <Field label="Procedure / treatment" error={errors["procedure_name"]}><Input value={form.procedure_name} onChange={(e) => set("procedure_name")(e.target.value)} /></Field>
+                <Field label="Admission date" error={errors["admission_date"]}><Input type="date" value={form.admission_date} onChange={(e) => set("admission_date")(e.target.value)} /></Field>
+                <Field label="Expected discharge (optional)" error={errors["discharge_date"]}><Input type="date" min={form.admission_date || undefined} value={form.discharge_date} onChange={(e) => set("discharge_date")(e.target.value)} /></Field>
+              </div>
+            </section>
+            <Button type="submit" disabled={busy} className="w-full sm:w-auto">{editing === "new" ? "Save & see my checklist" : "Update details"}</Button>
+          </form>
+        </Card>
+
+        <Card className="h-fit p-6 shadow-card">
+          <h2 className="flex items-center gap-2 font-semibold"><ListChecks className="h-4 w-4 text-primary" /> Your document checklist</h2>
+          {checklist.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">We don't have a checklist for this hospital or insurer yet. Ask the hospital insurance desk for their list.</p>
+          ) : (
+            <ol className="mt-3 space-y-2">
+              {checklist.map((i, n) => (
+                <li key={i.doc_type} className="flex gap-3 rounded-lg border bg-background p-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">{n + 1}</span>
+                  <div>
+                    <p className="text-sm font-medium">{i.label}</p>
+                    <p className="text-xs text-muted-foreground">Asked for by {i.sources.join(", ")}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+          <div className="mt-4 space-y-1 border-t pt-3">
+            {usedLists.map((l) => (
+              <p key={l.id} className="text-[11px] text-muted-foreground">
+                {l.is_demo && <DemoBadge label="Demo" />} {l.name} — {l.source} · dated {l.source_date}
+              </p>
+            ))}
+          </div>
+          {form.admission_date && <p className="mt-3 text-xs text-muted-foreground">Tip: hospitals usually need pre-authorisation papers a few days before {form.admission_date}. Check with your hospital desk.</p>}
+          <Button asChild variant="link" className="px-0"><Link to="/upload">Already have documents? Upload them →</Link></Button>
+        </Card>
+      </div>
+      <Disclaimer />
+    </main>
+  );
+}
+
+function Field({ label, error, children }: { label: string; error?: string | undefined; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <Label>{label}</Label>
+      {children}
+      {error && <p className="text-xs text-danger">{error}</p>}
+    </div>
+  );
+}
+
+/** Free text with suggestions from configured checklists. */
+function Combo({ value, options, onChange, placeholder }: { value: string; options: string[]; onChange: (v: string) => void; placeholder: string }) {
+  const id = `opts-${placeholder.replace(/\W/g, "")}`;
+  return (
+    <>
+      <Input list={id} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      <datalist id={id}>{options.map((o) => <option key={o} value={o} />)}</datalist>
+    </>
+  );
+}
