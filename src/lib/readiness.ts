@@ -74,3 +74,23 @@ export const CASE_STATUS_LABEL: Record<string, string> = {
 };
 
 export const ACCEPTED_MIME = ["application/pdf", "image/jpeg", "image/png"];
+
+/** Combine hospital, insurer and TPA checklists for a case; one row per document type, required if any list requires it. */
+export function mergeChecklists<T extends ChecklistItemLike & { checklist_entity?: string }>(
+  lists: { entity_name: string; checklist_items: T[] }[],
+  entities: (string | null | undefined)[],
+): (ChecklistItemLike & { sources: string[] })[] {
+  const wanted = entities.filter(Boolean).map((e) => e!.trim().toLowerCase());
+  const map = new Map<string, ChecklistItemLike & { sources: string[] }>();
+  for (const l of lists) {
+    if (!wanted.includes(l.entity_name.toLowerCase())) continue;
+    for (const i of l.checklist_items) {
+      const cur = map.get(i.doc_type);
+      if (cur) {
+        cur.required ||= i.required;
+        if (!cur.sources.includes(l.entity_name)) cur.sources.push(l.entity_name);
+      } else map.set(i.doc_type, { doc_type: i.doc_type, label: i.label, required: i.required, sources: [l.entity_name] });
+    }
+  }
+  return [...map.values()];
+}
