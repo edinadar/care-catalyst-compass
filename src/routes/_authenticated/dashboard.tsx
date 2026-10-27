@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { Activity, ClipboardCheck, FilePlus2, FileWarning, Search, UserRoundSearch, FolderOpen } from "lucide-react";
+import { Activity, ClipboardCheck, FileWarning, Search, UserRoundSearch, FolderOpen } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -99,7 +99,6 @@ function Dashboard() {
             {isAdmin ? "Admins see every case." : isReviewer ? "Cases assigned to you, plus the shared demo case." : "Only your own cases, plus the shared demo case."}
           </p>
         </div>
-        <Button asChild><Link to="/cases/new"><FilePlus2 className="h-4 w-4" /> New case</Link></Button>
       </div>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
