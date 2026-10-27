@@ -45,5 +45,5 @@ export const useAuth = () => useContext(Ctx);
 export function displayName(user: User | null): string {
   const meta = (user?.user_metadata ?? {}) as Record<string, unknown>;
   const keep = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : "");
-  return keep(meta.full_name) || keep(meta.name) || (user?.email ? user.email.split("@")[0] : "");
+  return keep(meta["full_name"]) || keep(meta["name"]) || (user?.email ? user.email.split("@")[0] ?? "" : "");
 }
