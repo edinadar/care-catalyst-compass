@@ -18,9 +18,9 @@ export const Route = createFileRoute("/_authenticated/readiness")({
   validateSearch: (s: Record<string, unknown>): { caseId?: string | undefined } => ({ caseId: typeof s["caseId"] === "string" ? s["caseId"] : undefined }),
   head: () => ({
     meta: [
-      { title: "Readiness checker — Care Catalyst" },
+      { title: "Readiness checker — ClaimRight AI" },
       { name: "description", content: "See which pre-authorisation documents are present, missing, need attention or are unclear." },
-      { property: "og:title", content: "Readiness checker — Care Catalyst" },
+      { property: "og:title", content: "Readiness checker — ClaimRight AI" },
       { property: "og:description", content: "Check document readiness for cashless pre-authorisation." },
     ],
   }),

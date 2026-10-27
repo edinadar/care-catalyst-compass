@@ -35,7 +35,7 @@ export function AppHeader() {
     <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4">
         <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold text-primary">
-          <HeartPulse className="h-5 w-5" /> Care Catalyst
+          <HeartPulse className="h-5 w-5" /> ClaimRight AI
         </Link>
         {user && (
           <nav className="hidden flex-1 items-center gap-1 md:flex">

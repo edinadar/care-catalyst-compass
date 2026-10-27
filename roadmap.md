@@ -1,4 +1,4 @@
-# Care Catalyst roadmap
+# ClaimRight AI roadmap
 - [x] Cloud: auth, roles, cases, documents, checklists, validations, action items, reviewer notes, activity
 - [x] Private document storage + permissions
 - [x] Pages: Patient Dashboard, Create Case, Document Upload, Readiness Checker, Reviewer Dashboard, Analytics

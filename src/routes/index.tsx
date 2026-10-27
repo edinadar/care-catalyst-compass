@@ -7,9 +7,9 @@ import hero from "@/assets/hero.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Care Catalyst — Cashless pre-authorisation document prep" },
+      { title: "ClaimRight AI — Cashless pre-authorisation document prep" },
       { name: "description", content: "Get your insurance card, ID, pre-auth form, reports and cost estimate ready for cashless hospital admission." },
-      { property: "og:title", content: "Care Catalyst — Cashless pre-authorisation document prep" },
+      { property: "og:title", content: "ClaimRight AI — Cashless pre-authorisation document prep" },
       { property: "og:description", content: "AI-assisted checklists that help patients prepare cashless pre-authorisation documents." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -33,7 +33,7 @@ function Index() {
           <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-primary">Cashless pre-authorisation, prepared</p>
           <h1 className="text-4xl font-bold leading-tight md:text-5xl">Walk into admission with every document ready.</h1>
           <p className="mt-4 max-w-lg text-lg text-muted-foreground">
-            Care Catalyst checks your insurance card, ID, pre-auth form, prescriptions, reports and cost estimate against
+            ClaimRight AI checks your insurance card, ID, pre-auth form, prescriptions, reports and cost estimate against
             your hospital and insurer's checklist.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">

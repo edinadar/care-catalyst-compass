@@ -18,10 +18,10 @@ import { useAuth, type Role } from "@/lib/auth";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
-      { title: "Admin — Care Catalyst" },
+      { title: "Admin — ClaimRight AI" },
       { name: "description", content: "Manage users, roles, checklists and case assignments." },
-      { property: "og:title", content: "Admin — Care Catalyst" },
-      { property: "og:description", content: "Care Catalyst administration." },
+      { property: "og:title", content: "Admin — ClaimRight AI" },
+      { property: "og:description", content: "ClaimRight AI administration." },
     ],
   }),
   component: AdminPage,

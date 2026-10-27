@@ -25,9 +25,9 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   }),
   head: () => ({
     meta: [
-      { title: "Dashboard — Care Catalyst" },
+      { title: "Dashboard — ClaimRight AI" },
       { name: "description", content: "Your cashless pre-authorisation cases, document readiness and recent activity." },
-      { property: "og:title", content: "Dashboard — Care Catalyst" },
+      { property: "og:title", content: "Dashboard — ClaimRight AI" },
       { property: "og:description", content: "Track case readiness and documents." },
     ],
   }),

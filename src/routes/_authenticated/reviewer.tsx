@@ -16,9 +16,9 @@ import { useAuth } from "@/lib/auth";
 export const Route = createFileRoute("/_authenticated/reviewer")({
   head: () => ({
     meta: [
-      { title: "Claims reviewer — Care Catalyst" },
+      { title: "Claims reviewer — ClaimRight AI" },
       { name: "description", content: "Review assigned pre-authorisation cases and update review status." },
-      { property: "og:title", content: "Claims reviewer — Care Catalyst" },
+      { property: "og:title", content: "Claims reviewer — ClaimRight AI" },
       { property: "og:description", content: "Review assigned cases." },
     ],
   }),

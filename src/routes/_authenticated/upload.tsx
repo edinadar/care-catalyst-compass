@@ -20,9 +20,9 @@ export const Route = createFileRoute("/_authenticated/upload")({
   validateSearch: (s: Record<string, unknown>): { caseId?: string | undefined } => ({ caseId: typeof s["caseId"] === "string" ? s["caseId"] : undefined }),
   head: () => ({
     meta: [
-      { title: "Upload documents — Care Catalyst" },
+      { title: "Upload documents — ClaimRight AI" },
       { name: "description", content: "Upload PDF, JPG or PNG documents for an AI readiness check." },
-      { property: "og:title", content: "Upload documents — Care Catalyst" },
+      { property: "og:title", content: "Upload documents — ClaimRight AI" },
       { property: "og:description", content: "Upload documents for an AI readiness check." },
     ],
   }),
