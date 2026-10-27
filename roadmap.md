@@ -6,6 +6,6 @@
 - [x] Sample demo case: Rahul Sharma / Max Healthcare / ICICI Lombard
 - [x] Dashboard: summary cards, cases table w/ search+filters, Max/ICICI checklists, recent activity, charts (blue/white theme)
 - [x] Tests for role rules
-- [ ] Import deduplicated coverage references with original source mappings
-- [ ] Dependent TPA → insurer → procedure selections in both claim forms
-- [ ] Frontend/backend validation and supported/unsupported flow tests
+- [x] Import deduplicated coverage references with original source mappings
+- [x] Dependent TPA → insurer → procedure selections in both claim forms
+- [x] Frontend/backend validation and supported/unsupported flow tests
