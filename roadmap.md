@@ -14,3 +14,4 @@
 - [x] Remove the Analytics page; /analytics now redirects to the Dashboard
 - [x] Remove the New case action from the Dashboard
 - [x] Estimated cost (₹) field in the portal's Admission section
+- [x] Remove the Create Case page (cases are created from My Portal)
