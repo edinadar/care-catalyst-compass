@@ -114,8 +114,8 @@ function Dashboard() {
     setDeleting(true);
     try {
       const ids = [...selected];
-      const { data: docs } = await supabase.from("documents").select("file_path").in("case_id", ids);
-      const paths = (docs ?? []).map((d) => d.file_path).filter(Boolean) as string[];
+      const { data: docs } = await supabase.from("documents").select("storage_path").in("case_id", ids);
+      const paths = (docs ?? []).map((d) => d.storage_path).filter(Boolean) as string[];
       if (paths.length > 0) await supabase.storage.from("case-documents").remove(paths);
       const { error } = await supabase.from("cases").delete().in("id", ids);
       if (error) throw error;
