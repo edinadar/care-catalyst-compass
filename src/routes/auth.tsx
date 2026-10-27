@@ -13,9 +13,9 @@ import { useAuth } from "@/lib/auth";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — Care Catalyst" },
-      { name: "description", content: "Sign in or create a Care Catalyst account." },
-      { property: "og:title", content: "Sign in — Care Catalyst" },
+      { title: "Sign in — ClaimRight AI" },
+      { name: "description", content: "Sign in or create a ClaimRight AI account." },
+      { property: "og:title", content: "Sign in — ClaimRight AI" },
       { property: "og:description", content: "Sign in to prepare your cashless pre-authorisation documents." },
     ],
   }),

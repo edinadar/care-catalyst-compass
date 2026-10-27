@@ -12,9 +12,9 @@ import { useAuth } from "@/lib/auth";
 export const Route = createFileRoute("/_authenticated/cases/new")({
   head: () => ({
     meta: [
-      { title: "Create case — Care Catalyst" },
+      { title: "Create case — ClaimRight AI" },
       { name: "description", content: "Start a new cashless pre-authorisation case." },
-      { property: "og:title", content: "Create case — Care Catalyst" },
+      { property: "og:title", content: "Create case — ClaimRight AI" },
       { property: "og:description", content: "Start a new cashless pre-authorisation case." },
     ],
   }),

@@ -18,9 +18,9 @@ import { useAuth } from "@/lib/auth";
 export const Route = createFileRoute("/_authenticated/portal")({
   head: () => ({
     meta: [
-      { title: "Patient portal — Care Catalyst" },
+      { title: "Patient portal — ClaimRight AI" },
       { name: "description", content: "Enter your insurance details and admission dates to get your document checklist." },
-      { property: "og:title", content: "Patient portal — Care Catalyst" },
+      { property: "og:title", content: "Patient portal — ClaimRight AI" },
       { property: "og:description", content: "Your personalised cashless pre-authorisation checklist." },
     ],
   }),

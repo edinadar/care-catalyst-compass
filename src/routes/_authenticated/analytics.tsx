@@ -9,9 +9,9 @@ import { docTypeLabel, evaluateChecklist, STATUS_LABEL, type DocStatus } from "@
 export const Route = createFileRoute("/_authenticated/analytics")({
   head: () => ({
     meta: [
-      { title: "Analytics — Care Catalyst" },
+      { title: "Analytics — ClaimRight AI" },
       { name: "description", content: "Case status and document-readiness trends across your visible cases." },
-      { property: "og:title", content: "Analytics — Care Catalyst" },
+      { property: "og:title", content: "Analytics — ClaimRight AI" },
       { property: "og:description", content: "Case and document readiness analytics." },
     ],
   }),

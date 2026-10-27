@@ -46,7 +46,7 @@ export function Disclaimer({ className }: { className?: string }) {
   return (
     <p className={cn("flex items-start gap-2 rounded-lg border bg-card px-3 py-2 text-xs text-muted-foreground", className)}>
       <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-      Care Catalyst helps you prepare documents only. It does not guarantee claim approval or payment, and it does not
+      ClaimRight AI helps you prepare documents only. It does not guarantee claim approval or payment, and it does not
       show live insurer or TPA status — no insurer integration is connected.
     </p>
   );

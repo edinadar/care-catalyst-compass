@@ -9,7 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-## Care Catalyst architecture
+## ClaimRight AI architecture
 - Access control lives in database RLS (cases/documents/etc. via can_view_case/can_edit_case, roles in user_roles + has_role); UI queries never filter by role. Why: backend must enforce permissions.
 - Demo rows use is_demo=true: readable by every signed-in user, editable only by admins. Why: shared fictional sample case.
 - A guard_case_update trigger stops non-admins from changing ownership or reviewer assignment, and stops non-assigned users from setting review statuses.
