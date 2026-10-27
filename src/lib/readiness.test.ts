@@ -57,7 +57,7 @@ describe("checklist auto-population", () => {
     { entity_name: "Other Insurer", checklist_items: [{ doc_type: "prescription", label: "Rx", required: true }] },
   ];
   it("combines only the chosen hospital and insurer, one row per document", () => {
-    const rows = mergeChecklists(lists, ["Max Healthcare", "auroracare health insurance", null]);
+    const rows = mergeChecklists(lists, ["Max Healthcare", "icici lombard", null]);
     expect(rows.map((r) => r.doc_type).sort()).toEqual(["cost_estimate", "id_proof", "reports"]);
     expect(rows.find((r) => r.doc_type === "id_proof")?.sources).toEqual(["Max Healthcare", "ICICI Lombard"]);
   });
