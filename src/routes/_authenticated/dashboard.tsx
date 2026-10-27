@@ -198,12 +198,13 @@ function Dashboard() {
                 <TableHead>TPA</TableHead>
                 <TableHead>Admission</TableHead>
                 <TableHead>Readiness</TableHead>
+                <TableHead>Latest note</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {perCase.length === 0 && (
-                <TableRow><TableCell colSpan={showSelect ? 9 : 8} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={showSelect ? 10 : 9} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
               )}
               {perCase.map(({ c }) => (
                 <TableRow key={c.id} data-state={selected.has(c.id) ? "selected" : undefined}>
@@ -231,6 +232,16 @@ function Dashboard() {
                       <span className="text-sm font-semibold">{c.readiness_score}%</span>
                       <CaseStatusBadge status={c.status} />
                     </div>
+                  </TableCell>
+                  <TableCell className="max-w-56">
+                    {latestNote.get(c.id) ? (
+                      <div className="text-xs">
+                        <p className="line-clamp-2" title={latestNote.get(c.id)!.note}>{latestNote.get(c.id)!.note}</p>
+                        <p className="mt-0.5 text-[10px] text-muted-foreground">{latestNote.get(c.id)!.reviewer_name ?? "Team"} · {new Date(latestNote.get(c.id)!.created_at).toLocaleDateString()}</p>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">—</span>
+                    )}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
