@@ -9,3 +9,5 @@
 - [x] Import deduplicated coverage references with original source mappings
 - [x] Dependent TPA → insurer → procedure selections in both claim forms
 - [x] Frontend/backend validation and supported/unsupported flow tests
+- [x] Move document problem summary to Dashboard beside Document readiness
+- [x] Replace Dashboard activity panel with a bottom link opening the activity log in a new tab
