@@ -14,7 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { caseQuery, casesQuery, checklistsQuery, coverageQuery } from "@/lib/queries";
 import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
 import { docTypeLabel, evaluateChecklist, needsHumanReview, nextCaseStatus, readinessScore, type DocStatus } from "@/lib/readiness";
-import { useAuth } from "@/lib/auth";
+import { displayName, useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/readiness")({
   validateSearch: (s: Record<string, unknown>): { caseId?: string | undefined } => ({ caseId: typeof s["caseId"] === "string" ? s["caseId"] : undefined }),
@@ -56,6 +56,8 @@ function Readiness({ caseId }: { caseId: string }) {
   const { data: coverage } = useSuspenseQuery(coverageQuery);
   const { user } = useAuth();
   const qc = useQueryClient();
+  const [note, setNote] = useState("");
+  const [savingNote, setSavingNote] = useState(false);
   const c = data.case;
   if (!c) return <p className="text-sm text-muted-foreground">You don't have access to this case.</p>;
 
