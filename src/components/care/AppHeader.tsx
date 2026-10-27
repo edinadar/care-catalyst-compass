@@ -20,7 +20,6 @@ export function AppHeader() {
     { to: "/upload", label: "Upload" },
     { to: "/readiness", label: "Readiness" },
     ...(isReviewer || isAdmin ? [{ to: "/reviewer", label: "Reviewer" }] : []),
-    { to: "/analytics", label: "Analytics" },
     ...(isAdmin ? [{ to: "/admin", label: "Admin" }] : []),
   ] as const;
 
