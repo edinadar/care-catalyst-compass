@@ -263,6 +263,25 @@ function Dashboard() {
             <Activity className="h-4 w-4" /> Recent activity
           </Link>
       </div>
+
+      <AlertDialog open={confirmOpen} onOpenChange={(o) => !deleting && setConfirmOpen(o)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {selectedCases.length} case{selectedCases.length === 1 ? "" : "s"}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete {selectedCases.length === 1 ? "this case record" : "these case records"}? This permanently removes
+              {selectedCases.length === 1 ? " the case" : " the cases"}
+              {selectedCases.length > 0 && ` for ${selectedCases.map((c) => c.patient_name).join(", ")}`}, including uploaded documents, validation results and notes. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={(e) => { e.preventDefault(); void deleteSelected(); }} disabled={deleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {deleting ? "Deleting…" : "Yes, delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </main>
   );
 }
