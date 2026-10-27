@@ -26,7 +26,7 @@ const features = [
   { icon: UserCheck, title: "Human review", text: "Anything unclear is routed to a claims reviewer instead of guessed." },
 ];
 
-function Index() {
+export function Index() {
   const { user, loading } = useAuth();
   return (
     <main>
