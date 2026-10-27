@@ -1,11 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, UserRoundSearch } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { CasePicker } from "@/components/care/CasePicker";
 import { CaseStatusBadge, DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
@@ -13,7 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { caseQuery, casesQuery, checklistsQuery, coverageQuery } from "@/lib/queries";
 import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
 import { docTypeLabel, evaluateChecklist, needsHumanReview, nextCaseStatus, readinessScore, type DocStatus } from "@/lib/readiness";
-import { useAuth } from "@/lib/auth";
+import { displayName, useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/readiness")({
   validateSearch: (s: Record<string, unknown>): { caseId?: string | undefined } => ({ caseId: typeof s["caseId"] === "string" ? s["caseId"] : undefined }),
@@ -55,6 +56,8 @@ function Readiness({ caseId }: { caseId: string }) {
   const { data: coverage } = useSuspenseQuery(coverageQuery);
   const { user } = useAuth();
   const qc = useQueryClient();
+  const [note, setNote] = useState("");
+  const [savingNote, setSavingNote] = useState(false);
   const c = data.case;
   if (!c) return <p className="text-sm text-muted-foreground">You don't have access to this case.</p>;
 
@@ -86,6 +89,18 @@ function Readiness({ caseId }: { caseId: string }) {
     const { error } = await supabase.from("action_items").update({ done }).eq("id", id);
     if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["case", caseId] });
+  }
+  async function addNote() {
+    const text = note.trim();
+    if (!text || !user) return;
+    setSavingNote(true);
+    const { error } = await supabase.from("reviewer_notes").insert({ case_id: caseId, reviewer_id: user.id, reviewer_name: displayName(user), note: text });
+    setSavingNote(false);
+    if (error) { toast.error(error.message); return; }
+    setNote("");
+    qc.invalidateQueries({ queryKey: ["case", caseId] });
+    qc.invalidateQueries({ queryKey: ["notes"] });
+    toast.success("Note saved — it now appears on the Dashboard.");
   }
 
   return (
@@ -156,12 +171,32 @@ function Readiness({ caseId }: { caseId: string }) {
         </ul>
       </Card>
 
-      {data.notes.length > 0 && (
-        <Card className="p-5 shadow-card">
-          <h3 className="font-semibold">Reviewer notes</h3>
-          {data.notes.map((n) => <p key={n.id} className="mt-2 text-sm"><b>{n.reviewer_name ?? "Reviewer"}:</b> {n.note}</p>)}
-        </Card>
-      )}
+      <Card className="p-5 shadow-card">
+        <h3 className="font-semibold">Notes &amp; updates</h3>
+        <p className="mt-1 text-xs text-muted-foreground">Write updates and observations about this case. The latest note is shown on the Dashboard cases table.</p>
+        {!c.is_demo && (
+          <div className="mt-3 space-y-2">
+            <Textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={3}
+              maxLength={1000}
+              placeholder="e.g. Called the hospital — revised cost estimate expected tomorrow."
+              aria-label="Add a note"
+            />
+            <Button onClick={addNote} disabled={savingNote || !note.trim()}>{savingNote ? "Saving…" : "Save note"}</Button>
+          </div>
+        )}
+        <ul className="mt-4 space-y-2">
+          {data.notes.length === 0 && <li className="text-sm text-muted-foreground">No notes yet.</li>}
+          {data.notes.map((n) => (
+            <li key={n.id} className="border-t pt-2 text-sm">
+              <b>{n.reviewer_name ?? "Team"}:</b> {n.note}
+              <span className="ml-2 text-[11px] text-muted-foreground">{new Date(n.created_at).toLocaleString()}</span>
+            </li>
+          ))}
+        </ul>
+      </Card>
     </>
   );
 }

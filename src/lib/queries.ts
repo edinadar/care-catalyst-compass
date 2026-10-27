@@ -42,6 +42,16 @@ export const caseQuery = (id: string) =>
     },
   });
 
+// Latest-first notes across every case the signed-in user can see (RLS decides visibility).
+export const allNotesQuery = queryOptions({
+  queryKey: ["notes"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("reviewer_notes").select("case_id, note, reviewer_name, created_at").order("created_at", { ascending: false });
+    if (error) throw error;
+    return data;
+  },
+});
+
 export const checklistsQuery = queryOptions({
   queryKey: ["checklists"],
   queryFn: async () => {

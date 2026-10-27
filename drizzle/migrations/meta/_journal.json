@@ -36,6 +36,13 @@
       "when": 1793118549735,
       "tag": "0004_owner_delete_cases",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793119231190,
+      "tag": "0005_owner_write_notes",
+      "breakpoints": true
     }
   ]
 }

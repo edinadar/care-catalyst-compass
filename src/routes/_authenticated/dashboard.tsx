@@ -14,7 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CaseStatusBadge, DemoBadge, Disclaimer } from "@/components/care/badges";
 import { CaseIdCell } from "@/components/care/CaseId";
 import { CaseStatusChart, ReadinessCategoryChart } from "@/components/care/charts";
-import { allValidationsQuery, casesQuery, checklistsQuery } from "@/lib/queries";
+import { allNotesQuery, allValidationsQuery, casesQuery, checklistsQuery } from "@/lib/queries";
 import { CASE_STATUS_LABEL, docTypeLabel, evaluateChecklist, STATUS_LABEL } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
 
@@ -43,6 +43,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       context.queryClient.ensureQueryData(casesQuery),
       context.queryClient.ensureQueryData(allValidationsQuery),
       context.queryClient.ensureQueryData(checklistsQuery),
+      context.queryClient.ensureQueryData(allNotesQuery),
     ]),
   component: Dashboard,
   errorComponent: ({ error }) => <div className="p-8 text-danger">{(error as Error).message}</div>,
@@ -59,6 +60,9 @@ function Dashboard() {
   const { data: cases } = useSuspenseQuery(casesQuery);
   const { data: validations } = useSuspenseQuery(allValidationsQuery);
   const { data: checklists } = useSuspenseQuery(checklistsQuery);
+  const { data: notes } = useSuspenseQuery(allNotesQuery);
+  // Notes arrive latest-first, so the first entry per case is the most recent.
+  const latestNote = new Map(notes.map((n) => [n.case_id, n] as const).reverse());
 
   const set = (k: keyof Search, v: string | undefined) =>
     navigate({ search: (p) => ({ ...p, [k]: v && v !== "all" ? v : undefined }) });
@@ -194,12 +198,13 @@ function Dashboard() {
                 <TableHead>TPA</TableHead>
                 <TableHead>Admission</TableHead>
                 <TableHead>Readiness</TableHead>
+                <TableHead>Latest note</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {perCase.length === 0 && (
-                <TableRow><TableCell colSpan={showSelect ? 9 : 8} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={showSelect ? 10 : 9} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
               )}
               {perCase.map(({ c }) => (
                 <TableRow key={c.id} data-state={selected.has(c.id) ? "selected" : undefined}>
@@ -227,6 +232,16 @@ function Dashboard() {
                       <span className="text-sm font-semibold">{c.readiness_score}%</span>
                       <CaseStatusBadge status={c.status} />
                     </div>
+                  </TableCell>
+                  <TableCell className="max-w-56">
+                    {latestNote.get(c.id) ? (
+                      <div className="text-xs">
+                        <p className="line-clamp-2" title={latestNote.get(c.id)!.note}>{latestNote.get(c.id)!.note}</p>
+                        <p className="mt-0.5 text-[10px] text-muted-foreground">{latestNote.get(c.id)!.reviewer_name ?? "Team"} · {new Date(latestNote.get(c.id)!.created_at).toLocaleDateString()}</p>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">—</span>
+                    )}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
