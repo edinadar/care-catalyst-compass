@@ -98,6 +98,38 @@ function Dashboard() {
     { label: "Human reviews pending", value: filtered.filter((c) => c.needs_human_review && c.status !== "review_complete").length, icon: UserRoundSearch },
   ];
 
+  // The shared demo case is excluded from deletion; only admins may delete (enforced in the database too).
+  const deletable = filtered.filter((c) => !c.is_demo);
+  const toggleCase = (id: string, on: boolean) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  const toggleAll = (on: boolean) => setSelected(on ? new Set(deletable.map((c) => c.id)) : new Set());
+  const selectedCases = filtered.filter((c) => selected.has(c.id));
+
+  const deleteSelected = async () => {
+    setDeleting(true);
+    try {
+      const ids = [...selected];
+      const { data: docs } = await supabase.from("documents").select("file_path").in("case_id", ids);
+      const paths = (docs ?? []).map((d) => d.file_path).filter(Boolean) as string[];
+      if (paths.length > 0) await supabase.storage.from("case-documents").remove(paths);
+      const { error } = await supabase.from("cases").delete().in("id", ids);
+      if (error) throw error;
+      toast.success(`${ids.length} case${ids.length === 1 ? "" : "s"} deleted.`);
+      setSelected(new Set());
+      setConfirmOpen(false);
+      await queryClient.invalidateQueries({ queryKey: ["cases"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not delete the selected cases.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
