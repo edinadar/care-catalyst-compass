@@ -3,6 +3,7 @@ import { CheckCircle2, FileSearch, ListChecks, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Disclaimer } from "@/components/care/badges";
 import hero from "@/assets/hero.jpg";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,6 +27,7 @@ const features = [
 ];
 
 function Index() {
+  const { user, loading } = useAuth();
   return (
     <main>
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
@@ -37,8 +39,13 @@ function Index() {
             your hospital and insurer's checklist.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg"><Link to="/dashboard">Open dashboard</Link></Button>
-            <Button asChild size="lg" variant="outline"><Link to="/auth">Create an account</Link></Button>
+            {loading ? (
+              <div className="h-11 w-48 animate-pulse rounded-md bg-secondary" aria-hidden="true" />
+            ) : user ? (
+              <Button asChild size="lg"><Link to="/dashboard">Open dashboard</Link></Button>
+            ) : (
+              <Button asChild size="lg"><Link to="/auth">Create an account</Link></Button>
+            )}
           </div>
           <Disclaimer className="mt-8 max-w-lg" />
         </div>
