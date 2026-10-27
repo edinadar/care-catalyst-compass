@@ -164,10 +164,27 @@ function Dashboard() {
           <FilterSelect label="TPA" allLabel="All TPAs" value={search.tpa} options={uniq("tpa")} onChange={(v) => set("tpa", v)} />
           <FilterSelect label="Status" allLabel="All statuses" value={search.status} options={Object.keys(CASE_STATUS_LABEL)} labels={CASE_STATUS_LABEL} onChange={(v) => set("status", v)} />
         </div>
+        {isAdmin && selected.size > 0 && (
+          <div className="mb-3 flex items-center justify-between gap-3 rounded-md border border-danger/30 bg-danger/5 px-3 py-2">
+            <span className="text-sm font-medium">{selected.size} case{selected.size === 1 ? "" : "s"} selected</span>
+            <Button size="sm" variant="destructive" onClick={() => setConfirmOpen(true)}>
+              <Trash2 className="mr-1.5 h-4 w-4" /> Delete selected
+            </Button>
+          </div>
+        )}
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
+                {isAdmin && (
+                  <TableHead className="w-10">
+                    <Checkbox
+                      aria-label="Select all cases"
+                      checked={deletable.length > 0 && deletable.every((c) => selected.has(c.id))}
+                      onCheckedChange={(v) => toggleAll(v === true)}
+                    />
+                  </TableHead>
+                )}
                 <TableHead>Case ID</TableHead>
                 <TableHead>Patient</TableHead>
                 <TableHead>Hospital</TableHead>
