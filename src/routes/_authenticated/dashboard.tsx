@@ -1,12 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
-import { Activity, ClipboardCheck, FileWarning, Search, UserRoundSearch, FolderOpen } from "lucide-react";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { Activity, ClipboardCheck, FileWarning, Search, Trash2, UserRoundSearch, FolderOpen } from "lucide-react";
+import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { supabase } from "@/integrations/supabase/client";
 import { CaseStatusBadge, DemoBadge, Disclaimer } from "@/components/care/badges";
 import { CaseIdCell } from "@/components/care/CaseId";
 import { CaseStatusChart, ReadinessCategoryChart } from "@/components/care/charts";
@@ -47,7 +51,11 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 function Dashboard() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/dashboard" });
-  const { isAdmin, isReviewer } = useAuth();
+  const queryClient = useQueryClient();
+  const { user, isAdmin, isReviewer } = useAuth();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const { data: cases } = useSuspenseQuery(casesQuery);
   const { data: validations } = useSuspenseQuery(allValidationsQuery);
   const { data: checklists } = useSuspenseQuery(checklistsQuery);
@@ -90,6 +98,40 @@ function Dashboard() {
     { label: "Human reviews pending", value: filtered.filter((c) => c.needs_human_review && c.status !== "review_complete").length, icon: UserRoundSearch },
   ];
 
+  // The shared demo case is excluded from deletion; owners delete their own cases, admins any (enforced in the database too).
+  const canDelete = (c: (typeof filtered)[number]) => !c.is_demo && (isAdmin || c.patient_user_id === user?.id);
+  const deletable = filtered.filter(canDelete);
+  const showSelect = deletable.length > 0;
+  const toggleCase = (id: string, on: boolean) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  const toggleAll = (on: boolean) => setSelected(on ? new Set(deletable.map((c) => c.id)) : new Set());
+  const selectedCases = filtered.filter((c) => selected.has(c.id));
+
+  const deleteSelected = async () => {
+    setDeleting(true);
+    try {
+      const ids = [...selected];
+      const { data: docs } = await supabase.from("documents").select("storage_path").in("case_id", ids);
+      const paths = (docs ?? []).map((d) => d.storage_path).filter(Boolean) as string[];
+      if (paths.length > 0) await supabase.storage.from("case-documents").remove(paths);
+      const { error } = await supabase.from("cases").delete().in("id", ids);
+      if (error) throw error;
+      toast.success(`${ids.length} case${ids.length === 1 ? "" : "s"} deleted.`);
+      setSelected(new Set());
+      setConfirmOpen(false);
+      await queryClient.invalidateQueries({ queryKey: ["cases"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not delete the selected cases.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -124,10 +166,27 @@ function Dashboard() {
           <FilterSelect label="TPA" allLabel="All TPAs" value={search.tpa} options={uniq("tpa")} onChange={(v) => set("tpa", v)} />
           <FilterSelect label="Status" allLabel="All statuses" value={search.status} options={Object.keys(CASE_STATUS_LABEL)} labels={CASE_STATUS_LABEL} onChange={(v) => set("status", v)} />
         </div>
+        {showSelect && selected.size > 0 && (
+          <div className="mb-3 flex items-center justify-between gap-3 rounded-md border border-danger/30 bg-danger/5 px-3 py-2">
+            <span className="text-sm font-medium">{selected.size} case{selected.size === 1 ? "" : "s"} selected</span>
+            <Button size="sm" variant="destructive" onClick={() => setConfirmOpen(true)}>
+              <Trash2 className="mr-1.5 h-4 w-4" /> Delete selected
+            </Button>
+          </div>
+        )}
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
+                {showSelect && (
+                  <TableHead className="w-10">
+                    <Checkbox
+                      aria-label="Select all cases"
+                      checked={deletable.length > 0 && deletable.every((c) => selected.has(c.id))}
+                      onCheckedChange={(v) => toggleAll(v === true)}
+                    />
+                  </TableHead>
+                )}
                 <TableHead>Case ID</TableHead>
                 <TableHead>Patient</TableHead>
                 <TableHead>Hospital</TableHead>
@@ -140,10 +199,20 @@ function Dashboard() {
             </TableHeader>
             <TableBody>
               {perCase.length === 0 && (
-                <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={showSelect ? 9 : 8} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
               )}
               {perCase.map(({ c }) => (
-                <TableRow key={c.id}>
+                <TableRow key={c.id} data-state={selected.has(c.id) ? "selected" : undefined}>
+                  {showSelect && (
+                    <TableCell>
+                      <Checkbox
+                        aria-label={`Select case ${c.patient_name}`}
+                        disabled={!canDelete(c)}
+                        checked={selected.has(c.id)}
+                        onCheckedChange={(v) => toggleCase(c.id, v === true)}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell className="whitespace-nowrap"><CaseIdCell id={c.id} /></TableCell>
                   <TableCell className="font-medium">
                     <div>{c.patient_name}</div>
@@ -196,6 +265,25 @@ function Dashboard() {
             <Activity className="h-4 w-4" /> Recent activity
           </Link>
       </div>
+
+      <AlertDialog open={confirmOpen} onOpenChange={(o) => !deleting && setConfirmOpen(o)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {selectedCases.length} case{selectedCases.length === 1 ? "" : "s"}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete {selectedCases.length === 1 ? "this case record" : "these case records"}? This permanently removes
+              {selectedCases.length === 1 ? " the case" : " the cases"}
+              {selectedCases.length > 0 && ` for ${selectedCases.map((c) => c.patient_name).join(", ")}`}, including uploaded documents, validation results and notes. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={(e) => { e.preventDefault(); void deleteSelected(); }} disabled={deleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              {deleting ? "Deleting…" : "Yes, delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </main>
   );
 }
