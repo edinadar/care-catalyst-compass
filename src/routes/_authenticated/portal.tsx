@@ -42,11 +42,18 @@ const schema = z
     admission_date: z.string().min(1, "Enter the admission date"),
     discharge_date: z.string(),
     procedure_name: z.string().trim().max(200),
+    estimated_cost: z
+      .string()
+      .trim()
+      .max(15)
+      .refine((v) => v === "" || (/^\d+(\.\d{1,2})?$/.test(v) && Number(v) >= 0), {
+        message: "Enter a valid amount in rupees",
+      }),
   })
   .refine((v) => !v.discharge_date || v.discharge_date >= v.admission_date, { message: "Discharge must be on or after admission", path: ["discharge_date"] });
 
 type Form = z.input<typeof schema>;
-const blank: Form = { patient_name: "", hospital: "Max Healthcare", insurer: "", tpa: "", policy_number: "", admission_date: "", discharge_date: "", procedure_name: "" };
+const blank: Form = { patient_name: "", hospital: "Max Healthcare", insurer: "", tpa: "", policy_number: "", admission_date: "", discharge_date: "", procedure_name: "", estimated_cost: "" };
 
 function Portal() {
   const { user } = useAuth();
@@ -72,7 +79,7 @@ function Portal() {
     const c = mine.find((x) => x.id === id);
     setForm(
       c
-        ? { patient_name: c.patient_name, hospital: c.hospital, insurer: c.insurer, tpa: c.tpa ?? "", policy_number: c.policy_number ?? "", admission_date: c.admission_date ?? "", discharge_date: c.discharge_date ?? "", procedure_name: c.procedure_name ?? "" }
+        ? { patient_name: c.patient_name, hospital: c.hospital, insurer: c.insurer, tpa: c.tpa ?? "", policy_number: c.policy_number ?? "", admission_date: c.admission_date ?? "", discharge_date: c.discharge_date ?? "", procedure_name: c.procedure_name ?? "", estimated_cost: c.estimated_cost == null ? "" : String(c.estimated_cost) }
         : blank,
     );
   }
@@ -94,7 +101,7 @@ function Portal() {
     setErrors({});
     setBusy(true);
     const v = parsed.data;
-    const row = { ...v, tpa: v.tpa || null, policy_number: v.policy_number || null, discharge_date: v.discharge_date || null, procedure_name: v.procedure_name || null };
+    const row = { ...v, tpa: v.tpa || null, policy_number: v.policy_number || null, discharge_date: v.discharge_date || null, procedure_name: v.procedure_name || null, estimated_cost: v.estimated_cost ? Number(v.estimated_cost) : null };
     const res =
       editing === "new"
         ? await supabase.from("cases").insert({ ...row, patient_user_id: user.id }).select("id").single()
@@ -149,6 +156,17 @@ function Portal() {
                 <Field label="Hospital" error={errors["hospital"]}><Combo value={form.hospital} options={byType("hospital")} onChange={set("hospital")} placeholder="Hospital name" /></Field>
                 <Field label="Admission date" error={errors["admission_date"]}><Input type="date" value={form.admission_date} onChange={(e) => set("admission_date")(e.target.value)} /></Field>
                 <Field label="Expected discharge (optional)" error={errors["discharge_date"]}><Input type="date" min={form.admission_date || undefined} value={form.discharge_date} onChange={(e) => set("discharge_date")(e.target.value)} /></Field>
+                <Field label="Estimated cost (₹)" error={errors["estimated_cost"]}>
+                  <Input
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    step="any"
+                    placeholder="e.g. 65000"
+                    value={form.estimated_cost}
+                    onChange={(e) => set("estimated_cost")(e.target.value)}
+                  />
+                </Field>
               </div>
             </section>
             {editing === "new" ? (
