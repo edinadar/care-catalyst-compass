@@ -173,7 +173,6 @@ function Portal() {
               <div className="flex flex-wrap gap-3">
                 <Button type="button" variant="outline" onClick={viewChecklist}>View Checklist</Button>
                 <Button type="submit" disabled={busy || !isSupportedCoverage(coverage, form)}>Create Case</Button>
-                <Button type="button" variant="outline" onClick={() => navigate({ to: "/upload" })}>Upload Documents</Button>
               </div>
             ) : (
               <Button type="submit" disabled={busy || !isSupportedCoverage(coverage, form)}>Update details</Button>
