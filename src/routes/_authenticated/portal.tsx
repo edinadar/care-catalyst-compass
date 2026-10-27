@@ -131,7 +131,7 @@ function Portal() {
           <Select value={editing} onValueChange={pick}>
             <SelectTrigger className="w-72 bg-card"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="new">+ New Case</SelectItem>
+              <SelectItem value="new" className="bg-primary/15 font-semibold text-primary data-[highlighted]:bg-primary data-[highlighted]:text-primary-foreground">+ New Case</SelectItem>
               {mine.map((c) => <SelectItem key={c.id} value={c.id}>{c.patient_name} · {c.hospital} · {c.admission_date ?? "no date"}</SelectItem>)}
             </SelectContent>
           </Select>
@@ -171,7 +171,7 @@ function Portal() {
             </section>
             {editing === "new" ? (
               <div className="flex flex-wrap gap-3">
-                <Button type="button" variant="outline" onClick={viewChecklist}>View Checklist</Button>
+                <Button type="button" onClick={viewChecklist}>View Checklist</Button>
                 <Button type="submit" disabled={busy || !isSupportedCoverage(coverage, form)}>Create Case</Button>
               </div>
             ) : (
