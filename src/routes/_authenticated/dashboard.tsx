@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { Activity, ClipboardCheck, FilePlus2, FileWarning, Search, UserRoundSearch, FolderOpen } from "lucide-react";
+import { Activity, ClipboardCheck, ExternalLink, FilePlus2, FileWarning, Search, UserRoundSearch, FolderOpen } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -10,8 +10,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { CaseStatusBadge, DemoBadge, Disclaimer } from "@/components/care/badges";
 import { CaseIdCell } from "@/components/care/CaseId";
 import { CaseStatusChart, ReadinessCategoryChart } from "@/components/care/charts";
-import { activityQuery, allValidationsQuery, casesQuery, checklistsQuery } from "@/lib/queries";
-import { CASE_STATUS_LABEL, evaluateChecklist } from "@/lib/readiness";
+import { allValidationsQuery, casesQuery, checklistsQuery } from "@/lib/queries";
+import { CASE_STATUS_LABEL, docTypeLabel, evaluateChecklist, STATUS_LABEL } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
 
 type Search = { q?: string | undefined; hospital?: string | undefined; insurer?: string | undefined; tpa?: string | undefined; status?: string | undefined };
@@ -30,6 +30,8 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       { name: "description", content: "Your cashless pre-authorisation cases, document readiness and recent activity." },
       { property: "og:title", content: "Dashboard — ClaimRight AI" },
       { property: "og:description", content: "Track case readiness and documents." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: ({ context }) =>
@@ -37,7 +39,6 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       context.queryClient.ensureQueryData(casesQuery),
       context.queryClient.ensureQueryData(allValidationsQuery),
       context.queryClient.ensureQueryData(checklistsQuery),
-      context.queryClient.ensureQueryData(activityQuery),
     ]),
   component: Dashboard,
   errorComponent: ({ error }) => <div className="p-8 text-danger">{(error as Error).message}</div>,
@@ -50,7 +51,6 @@ function Dashboard() {
   const { data: cases } = useSuspenseQuery(casesQuery);
   const { data: validations } = useSuspenseQuery(allValidationsQuery);
   const { data: checklists } = useSuspenseQuery(checklistsQuery);
-  const { data: activity } = useSuspenseQuery(activityQuery);
 
   const set = (k: keyof Search, v: string | undefined) =>
     navigate({ search: (p) => ({ ...p, [k]: v && v !== "all" ? v : undefined }) });
@@ -79,6 +79,10 @@ function Dashboard() {
   );
 
   const docsPending = perCase.reduce((n, p) => n + p.rows.filter((r) => r.status !== "present").length, 0);
+  const problemTypes = Object.entries(
+    perCase.flatMap((p) => p.rows).filter((r) => r.status !== "present")
+      .reduce<Record<string, number>>((counts, row) => ({ ...counts, [row.doc_type]: (counts[row.doc_type] ?? 0) + 1 }), {}),
+  ).sort((a, b) => b[1] - a[1]);
   const cards = [
     { label: "Total cases", value: filtered.length, icon: FolderOpen },
     { label: "Documents pending", value: docsPending, icon: FileWarning },
@@ -174,24 +178,23 @@ function Dashboard() {
         <CaseStatusChart cases={filtered} />
         <ReadinessCategoryChart statuses={perCase.flatMap((p) => p.rows.map((r) => r.status))} />
         <Card className="p-5 shadow-card">
-          <h3 className="flex items-center gap-2 font-semibold"><Activity className="h-4 w-4 text-primary" /> Recent activity</h3>
-          <ul className="mt-3 space-y-3">
-            {activity.length === 0 && <li className="text-sm text-muted-foreground">Nothing yet.</li>}
-            {activity.map((a) => (
-              <li key={a.id} className="text-sm">
-                <div className="flex items-center gap-2">
-                  <span className="rounded bg-primary-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase text-primary">{a.kind}</span>
-                  <span className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString()}</span>
-                </div>
-                <p className="mt-0.5">{a.message}</p>
-                {a.cases?.is_demo && <DemoBadge label="Simulated" />}
-              </li>
-            ))}
+          <h3 className="font-semibold">Documents most often not ready</h3>
+          <ul className="mt-3 space-y-2">
+            {problemTypes.length === 0 && <li className="text-sm text-muted-foreground">Everything is in order.</li>}
+            {problemTypes.map(([type, count]) => <li key={type} className="flex justify-between gap-3 text-sm"><span>{docTypeLabel(type)}</span><b>{count}</b></li>)}
           </ul>
+          <p className="mt-3 text-[11px] text-muted-foreground">Includes fictional demo data. Categories: {Object.values(STATUS_LABEL).join(", ")}.</p>
         </Card>
       </section>
 
       <Disclaimer />
+      <div className="border-t pt-3">
+        <Button asChild variant="link" className="px-0">
+          <Link to="/activity" target="_blank" rel="noopener noreferrer" aria-label="Recent activity (opens in a new tab)">
+            <Activity className="h-4 w-4" /> Recent activity <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
+        </Button>
+      </div>
     </main>
   );
 }

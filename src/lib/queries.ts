@@ -69,8 +69,7 @@ export const activityQuery = queryOptions({
     const { data, error } = await supabase
       .from("activity_log")
       .select("*, cases(patient_name, is_demo)")
-      .order("created_at", { ascending: false })
-      .limit(12);
+      .order("created_at", { ascending: false });
     if (error) throw error;
     return data;
   },
