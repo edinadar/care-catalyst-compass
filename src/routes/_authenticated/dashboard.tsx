@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CaseStatusBadge, DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
+import { CaseIdCell } from "@/components/care/CaseId";
 import { CaseStatusChart, ReadinessCategoryChart } from "@/components/care/charts";
 import { activityQuery, allValidationsQuery, casesQuery, checklistsQuery } from "@/lib/queries";
 import { CASE_STATUS_LABEL, evaluateChecklist, type DocStatus } from "@/lib/readiness";
@@ -56,9 +57,10 @@ function Dashboard() {
 
   const uniq = (k: "hospital" | "insurer" | "tpa") => [...new Set(cases.map((c) => c[k]).filter(Boolean) as string[])];
 
+  const q = search.q?.trim().toLowerCase();
   const filtered = cases.filter(
     (c) =>
-      (!search.q || c.patient_name.toLowerCase().includes(search.q.toLowerCase())) &&
+      (!q || c.patient_name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q)) &&
       (!search.hospital || c.hospital === search.hospital) &&
       (!search.insurer || c.insurer === search.insurer) &&
       (!search.tpa || c.tpa === search.tpa) &&
@@ -116,7 +118,7 @@ function Dashboard() {
         <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
           <div className="relative">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search patient" className="pl-8" value={search.q ?? ""} onChange={(e) => set("q", e.target.value)} />
+            <Input placeholder="Search patient or case ID" className="pl-8" value={search.q ?? ""} onChange={(e) => set("q", e.target.value)} />
           </div>
           <FilterSelect label="Hospital" allLabel="All hospitals" value={search.hospital} options={uniq("hospital")} onChange={(v) => set("hospital", v)} />
           <FilterSelect label="Insurer" allLabel="All insurers" value={search.insurer} options={uniq("insurer")} onChange={(v) => set("insurer", v)} />
@@ -127,6 +129,7 @@ function Dashboard() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead>Case ID</TableHead>
                 <TableHead>Patient</TableHead>
                 <TableHead>Hospital</TableHead>
                 <TableHead>Insurer</TableHead>
@@ -138,10 +141,11 @@ function Dashboard() {
             </TableHeader>
             <TableBody>
               {perCase.length === 0 && (
-                <TableRow><TableCell colSpan={7} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
               )}
               {perCase.map(({ c }) => (
                 <TableRow key={c.id}>
+                  <TableCell className="whitespace-nowrap"><CaseIdCell id={c.id} /></TableCell>
                   <TableCell className="font-medium">
                     <div>{c.patient_name}</div>
                     {c.is_demo && <DemoBadge label="Demo case" />}
