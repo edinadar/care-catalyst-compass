@@ -26,4 +26,10 @@ describe("exact uploaded coverage rules", () => {
   it("clears procedure when the insurer changes", () => {
     expect(changeCoverage({ tpa: "HealthBridge TPA", insurer: "Star Health", procedure_name: "Cataract surgery" }, "insurer", "Niva Bupa").procedure_name).toBe("");
   });
+  it("preserves saved details when dependent dropdowns emit empty values", () => {
+    const saved = { tpa: "SafeClaim TPA", insurer: "HDFC ERGO (group policies only)", procedure_name: "Hernia repair" };
+    for (const field of ["tpa", "insurer", "procedure_name"] as const) {
+      expect(changeCoverage(saved, field, "")).toEqual(saved);
+    }
+  });
 });

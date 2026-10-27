@@ -13,6 +13,9 @@ export function isSupportedCoverage(rows: CoverageRow[], selection: { tpa?: stri
   return rows.some((r) => r.tpa === selection.tpa && r.insurer === selection.insurer && r.coverage_procedures.name === selection.procedure_name);
 }
 export function changeCoverage(selection: CoverageSelection, field: keyof CoverageSelection, value: string): CoverageSelection {
+  // Dependent dropdowns can emit an empty value as their options remount.
+  // Only an actual user selection should replace saved coverage details.
+  if (!value) return selection;
   if (field === "tpa") return { tpa: value, insurer: "", procedure_name: "" };
   if (field === "insurer") return { ...selection, insurer: value, procedure_name: "" };
   return { ...selection, procedure_name: value };
