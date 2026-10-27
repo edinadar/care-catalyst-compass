@@ -14,7 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CaseStatusBadge, DemoBadge, Disclaimer } from "@/components/care/badges";
 import { CaseIdCell } from "@/components/care/CaseId";
 import { CaseStatusChart, ReadinessCategoryChart } from "@/components/care/charts";
-import { allValidationsQuery, casesQuery, checklistsQuery } from "@/lib/queries";
+import { allNotesQuery, allValidationsQuery, casesQuery, checklistsQuery } from "@/lib/queries";
 import { CASE_STATUS_LABEL, docTypeLabel, evaluateChecklist, STATUS_LABEL } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
 
@@ -43,6 +43,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       context.queryClient.ensureQueryData(casesQuery),
       context.queryClient.ensureQueryData(allValidationsQuery),
       context.queryClient.ensureQueryData(checklistsQuery),
+      context.queryClient.ensureQueryData(allNotesQuery),
     ]),
   component: Dashboard,
   errorComponent: ({ error }) => <div className="p-8 text-danger">{(error as Error).message}</div>,
@@ -59,6 +60,9 @@ function Dashboard() {
   const { data: cases } = useSuspenseQuery(casesQuery);
   const { data: validations } = useSuspenseQuery(allValidationsQuery);
   const { data: checklists } = useSuspenseQuery(checklistsQuery);
+  const { data: notes } = useSuspenseQuery(allNotesQuery);
+  // Notes arrive latest-first, so the first entry per case is the most recent.
+  const latestNote = new Map(notes.map((n) => [n.case_id, n] as const).reverse());
 
   const set = (k: keyof Search, v: string | undefined) =>
     navigate({ search: (p) => ({ ...p, [k]: v && v !== "all" ? v : undefined }) });
