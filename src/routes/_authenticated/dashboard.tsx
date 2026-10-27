@@ -99,6 +99,7 @@ function Dashboard() {
             {isAdmin ? "Admins see every case." : isReviewer ? "Cases assigned to you, plus the shared demo case." : "Only your own cases, plus the shared demo case."}
           </p>
         </div>
+      </div>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((c) => (
