@@ -109,7 +109,7 @@ function Portal() {
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
       <div className="rounded-2xl bg-hero p-6 text-primary-foreground shadow-card">
         <p className="text-sm font-semibold opacity-90">Patient portal</p>
-        <h1 className="mt-1 text-2xl font-bold md:text-3xl">Namaste{form.patient_name ? `, ${form.patient_name.split(" ")[0]}` : ""}. Let's get your documents ready.</h1>
+        <h1 className="mt-1 text-2xl font-bold md:text-3xl">Namaste{greeting ? `, ${greeting}` : ""}. Let's get your documents ready.</h1>
         <p className="mt-2 max-w-2xl text-sm opacity-90">Enter your insurance details and admission dates. Your document checklist fills in automatically from your hospital, insurer and TPA.</p>
       </div>
 
