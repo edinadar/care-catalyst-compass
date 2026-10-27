@@ -46,7 +46,7 @@ const schema = z
   .refine((v) => !v.discharge_date || v.discharge_date >= v.admission_date, { message: "Discharge must be on or after admission", path: ["discharge_date"] });
 
 type Form = z.input<typeof schema>;
-const blank: Form = { patient_name: "Rahul Sharma", hospital: "Max Healthcare", insurer: "", tpa: "", policy_number: "", admission_date: "", discharge_date: "", procedure_name: "" };
+const blank: Form = { patient_name: "", hospital: "Max Healthcare", insurer: "", tpa: "", policy_number: "", admission_date: "", discharge_date: "", procedure_name: "" };
 
 function Portal() {
   const { user } = useAuth();
@@ -133,7 +133,7 @@ function Portal() {
             <section className="space-y-4">
               <h2 className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4 text-primary" /> Insurance details</h2>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Patient name" error={errors["patient_name"]}><Input value={form.patient_name} onChange={(e) => set("patient_name")(e.target.value)} /></Field>
+                <Field label="Patient name" error={errors["patient_name"]}><Input placeholder="Full name as on your health card" value={form.patient_name} onChange={(e) => set("patient_name")(e.target.value)} /></Field>
                 <Field label="Policy number" error={errors["policy_number"]}><Input placeholder="As on your health card" value={form.policy_number} onChange={(e) => set("policy_number")(e.target.value)} /></Field>
               </div>
               <CoverageFields rows={coverage} value={form} onChange={(v) => { setForm((f) => ({ ...f, ...v })); setErrors({}); }} />
