@@ -51,7 +51,11 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 function Dashboard() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/dashboard" });
+  const queryClient = useQueryClient();
   const { isAdmin, isReviewer } = useAuth();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const { data: cases } = useSuspenseQuery(casesQuery);
   const { data: validations } = useSuspenseQuery(allValidationsQuery);
   const { data: checklists } = useSuspenseQuery(checklistsQuery);
