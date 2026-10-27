@@ -7,11 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CaseStatusBadge, DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
+import { CaseStatusBadge, DemoBadge, Disclaimer } from "@/components/care/badges";
 import { CaseIdCell } from "@/components/care/CaseId";
 import { CaseStatusChart, ReadinessCategoryChart } from "@/components/care/charts";
 import { activityQuery, allValidationsQuery, casesQuery, checklistsQuery } from "@/lib/queries";
-import { CASE_STATUS_LABEL, evaluateChecklist, type DocStatus } from "@/lib/readiness";
+import { CASE_STATUS_LABEL, evaluateChecklist } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
 
 type Search = { q?: string | undefined; hospital?: string | undefined; insurer?: string | undefined; tpa?: string | undefined; status?: string | undefined };
@@ -85,10 +85,6 @@ function Dashboard() {
     { label: "Ready for review", value: filtered.filter((c) => c.status === "ready_for_review").length, icon: ClipboardCheck },
     { label: "Human reviews pending", value: filtered.filter((c) => c.needs_human_review && c.status !== "review_complete").length, icon: UserRoundSearch },
   ];
-
-  const featured = ["Max Healthcare", "ICICI Lombard"]
-    .map((n) => checklists.find((l) => l.entity_name === n))
-    .filter(Boolean) as typeof checklists;
 
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-6">
@@ -173,38 +169,6 @@ function Dashboard() {
         </div>
       </Card>
 
-      <section className="grid gap-4 lg:grid-cols-2">
-        {featured.map((l) => {
-          const rel = perCase.filter((p) => [p.c.hospital, p.c.insurer].includes(l.entity_name));
-          return (
-            <Card key={l.id} className="p-5 shadow-card">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-semibold">{l.entity_name} checklist</h3>
-                <DemoBadge label="Demo checklist" />
-              </div>
-              <p className="mt-1 text-xs text-muted-foreground">Source: {l.source} · Dated {l.source_date}</p>
-              <ul className="mt-4 divide-y">
-                {l.checklist_items.map((i) => {
-                  const counts = rel.map((p) => p.rows.find((r) => r.doc_type === i.doc_type)?.status).filter(Boolean) as DocStatus[];
-                  const tally = (["present", "needs_attention", "unclear", "missing"] as DocStatus[]).map((s) => [s, counts.filter((x) => x === s).length] as const).filter(([, n]) => n > 0);
-                  return (
-                    <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                      <span>{i.label}</span>
-                      <span className="flex flex-wrap gap-1">
-                        {tally.length === 0 && <span className="text-xs text-muted-foreground">No case</span>}
-                        {tally.map(([st, n]) => (
-                          <span key={st} className="flex items-center gap-1"><StatusBadge status={st} />{rel.length > 1 && <span className="text-xs text-muted-foreground">×{n}</span>}</span>
-                        ))}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="mt-2 text-[11px] text-muted-foreground">Counts across {rel.length} visible case(s). Simulated results for demo data.</p>
-            </Card>
-          );
-        })}
-      </section>
 
       <section className="grid gap-4 lg:grid-cols-3">
         <CaseStatusChart cases={filtered} />
