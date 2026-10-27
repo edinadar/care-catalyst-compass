@@ -15,3 +15,4 @@
 - [x] Remove the New case action from the Dashboard
 - [x] Estimated cost (₹) field in the portal's Admission section
 - [x] Remove the Create Case page (cases are created from My Portal)
+- [x] Homepage: Open dashboard shown only when signed in, Create an account only when signed out
