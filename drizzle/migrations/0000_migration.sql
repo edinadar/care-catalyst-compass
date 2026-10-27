@@ -251,7 +251,7 @@ create policy "case docs delete" on storage.objects for delete to authenticated
 -- ===== Demo seed data (fictional) =====
 insert into public.checklists (id, name, scope_type, entity_name, source, source_date) values
  ('11111111-0000-0000-0000-000000000001','Max Healthcare cashless admission checklist (demo)','hospital','Max Healthcare','Demo checklist compiled for illustration only - not an official Max Healthcare document','2026-10-24'),
- ('11111111-0000-0000-0000-000000000002','ICICI Lombard pre-authorisation checklist (demo)','insurer','ICICI Lombard','Demo checklist compiled for illustration only - not an official ICICI Lombard document','2026-10-24'),
+ ('11111111-0000-0000-0000-000000000002','AuroraCare Health Insurance pre-authorisation checklist (demo)','insurer','AuroraCare Health Insurance','Demo checklist compiled for illustration only - not an official AuroraCare Health Insurance document','2026-10-24'),
  ('11111111-0000-0000-0000-000000000003','Generic TPA pre-authorisation checklist (demo)','tpa','Demo TPA Services','Demo checklist compiled for illustration only - fictional TPA','2026-10-24');
 
 insert into public.checklist_items (checklist_id, doc_type, label, guidance, sort_order) values
@@ -260,7 +260,7 @@ insert into public.checklist_items (checklist_id, doc_type, label, guidance, sor
  ('11111111-0000-0000-0000-000000000001','preauth_form','Pre-authorisation request form','Signed by patient and treating doctor',3),
  ('11111111-0000-0000-0000-000000000001','prescription','Doctor''s admission advice / prescription','Must mention diagnosis and planned procedure',4),
  ('11111111-0000-0000-0000-000000000001','cost_estimate','Hospital cost estimate','Itemised estimate on hospital letterhead',5),
- ('11111111-0000-0000-0000-000000000002','insurance_card','ICICI Lombard health card','Policy number must match the pre-auth form',1),
+ ('11111111-0000-0000-0000-000000000002','insurance_card','AuroraCare Health Insurance health card','Policy number must match the pre-auth form',1),
  ('11111111-0000-0000-0000-000000000002','id_proof','KYC / photo ID','Name must match the policy',2),
  ('11111111-0000-0000-0000-000000000002','preauth_form','Cashless request form (Part A & B)','Part A by patient, Part B by hospital',3),
  ('11111111-0000-0000-0000-000000000002','prescription','Consultation notes / prescription','Diagnosis, ICD code if available',4),
@@ -272,10 +272,10 @@ insert into public.checklist_items (checklist_id, doc_type, label, guidance, sor
  ('11111111-0000-0000-0000-000000000003','reports','Supporting reports','',4);
 
 insert into public.cases (id, patient_name, hospital, insurer, tpa, policy_number, admission_date, procedure_name, estimated_cost, status, readiness_score, needs_human_review, is_demo) values
- ('22222222-0000-0000-0000-000000000001','Rahul Sharma (fictional)','Max Healthcare','ICICI Lombard','Demo TPA Services','DEMO-ICL-000123','2026-11-02','Laparoscopic cholecystectomy',185000,'documents_pending',58,true,true);
+ ('22222222-0000-0000-0000-000000000001','Rahul Sharma (fictional)','Max Healthcare','AuroraCare Health Insurance','Demo TPA Services','DEMO-AUR-000123','2026-11-02','Laparoscopic cholecystectomy',185000,'documents_pending',58,true,true);
 
 insert into public.documents (id, case_id, doc_type, file_name, status, ai_summary) values
- ('33333333-0000-0000-0000-000000000001','22222222-0000-0000-0000-000000000001','insurance_card','demo_icici_card.png','present','Demo: card shows policy DEMO-ICL-000123, name Rahul Sharma.'),
+ ('33333333-0000-0000-0000-000000000001','22222222-0000-0000-0000-000000000001','insurance_card','demo_auroracare_card.png','present','Demo: card shows policy DEMO-AUR-000123, name Rahul Sharma.'),
  ('33333333-0000-0000-0000-000000000002','22222222-0000-0000-0000-000000000001','id_proof','demo_aadhaar.jpg','present','Demo: photo ID name matches the policy.'),
  ('33333333-0000-0000-0000-000000000003','22222222-0000-0000-0000-000000000001','preauth_form','demo_preauth_form.pdf','needs_attention','Demo: doctor signature missing in Part B.'),
  ('33333333-0000-0000-0000-000000000004','22222222-0000-0000-0000-000000000001','prescription','demo_prescription.pdf','present','Demo: prescription mentions gallstones and planned surgery.'),

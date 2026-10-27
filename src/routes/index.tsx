@@ -19,7 +19,7 @@ export const Route = createFileRoute("/")({
 });
 
 const features = [
-  { icon: ListChecks, title: "Hospital & insurer checklists", text: "Know exactly which documents Max Healthcare, ICICI Lombard and your TPA ask for." },
+  { icon: ListChecks, title: "Hospital & insurer checklists", text: "Know exactly which documents Max Healthcare, AuroraCare Health Insurance and your TPA ask for." },
   { icon: FileSearch, title: "AI document check", text: "Upload PDF, JPG or PNG files. We flag what's missing, unclear or inconsistent — in plain words." },
   { icon: CheckCircle2, title: "Action checklist", text: "A short to-do list so you know what to fix before you reach the insurance desk." },
   { icon: UserCheck, title: "Human review", text: "Anything unclear is routed to a claims reviewer instead of guessed." },

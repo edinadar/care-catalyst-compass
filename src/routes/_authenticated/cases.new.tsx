@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/cases/new")({
 const fields = [
   { k: "patient_name", label: "Patient name", required: true },
   { k: "hospital", label: "Hospital", required: true, placeholder: "e.g. Max Healthcare" },
-  { k: "insurer", label: "Insurer", required: true, placeholder: "e.g. ICICI Lombard" },
+  { k: "insurer", label: "Insurer", required: true, placeholder: "e.g. AuroraCare Health Insurance" },
   { k: "tpa", label: "TPA (if any)" },
   { k: "policy_number", label: "Policy number" },
   { k: "admission_date", label: "Planned admission date", type: "date" },
