@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
@@ -8,6 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { coverageQuery } from "@/lib/queries";
+import { CoverageFields } from "@/components/care/CoverageFields";
+import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
 
 export const Route = createFileRoute("/_authenticated/cases/new")({
   head: () => ({
@@ -16,19 +19,19 @@ export const Route = createFileRoute("/_authenticated/cases/new")({
       { name: "description", content: "Start a new cashless pre-authorisation case." },
       { property: "og:title", content: "Create case — ClaimRight AI" },
       { property: "og:description", content: "Start a new cashless pre-authorisation case." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(coverageQuery),
   component: NewCase,
 });
 
 const fields = [
   { k: "patient_name", label: "Patient name", required: true },
   { k: "hospital", label: "Hospital", required: true, placeholder: "e.g. Max Healthcare" },
-  { k: "insurer", label: "Insurer", required: true, placeholder: "e.g. AuroraCare Health Insurance" },
-  { k: "tpa", label: "TPA (if any)" },
   { k: "policy_number", label: "Policy number" },
   { k: "admission_date", label: "Planned admission date", type: "date" },
-  { k: "procedure_name", label: "Procedure / treatment" },
   { k: "estimated_cost", label: "Estimated cost (₹)", type: "number" },
 ] as const;
 
@@ -36,12 +39,14 @@ function NewCase() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const { data: coverage } = useSuspenseQuery(coverageQuery);
   const [form, setForm] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!user) return;
+    if (!isSupportedCoverage(coverage, form)) { toast.error(UNSUPPORTED_COVERAGE); return; }
     setBusy(true);
     const { data, error } = await supabase
       .from("cases")
@@ -85,8 +90,9 @@ function NewCase() {
               />
             </div>
           ))}
+          <div className="sm:col-span-2"><CoverageFields rows={coverage} value={{ tpa: form["tpa"] ?? "", insurer: form["insurer"] ?? "", procedure_name: form["procedure_name"] ?? "" }} onChange={(v) => setForm((f) => ({ ...f, ...v }))} /></div>
           <div className="sm:col-span-2">
-            <Button type="submit" disabled={busy} className="w-full sm:w-auto">Create case</Button>
+            <Button type="submit" disabled={busy || !isSupportedCoverage(coverage, form)} className="w-full sm:w-auto">Create case</Button>
           </div>
         </form>
       </Card>

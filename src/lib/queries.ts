@@ -1,6 +1,15 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
+export const coverageQuery = queryOptions({
+  queryKey: ["coverage"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("coverage_mappings").select("*, coverage_procedures(name), coverage_sources(*)").order("tpa");
+    if (error) throw error;
+    return data;
+  },
+});
+
 // RLS decides what each signed-in user can see; these queries never filter by role themselves.
 export const casesQuery = queryOptions({
   queryKey: ["cases"],
