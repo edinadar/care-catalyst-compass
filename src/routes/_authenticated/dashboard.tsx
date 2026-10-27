@@ -52,7 +52,7 @@ function Dashboard() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/dashboard" });
   const queryClient = useQueryClient();
-  const { isAdmin, isReviewer } = useAuth();
+  const { user, isAdmin, isReviewer } = useAuth();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -98,8 +98,10 @@ function Dashboard() {
     { label: "Human reviews pending", value: filtered.filter((c) => c.needs_human_review && c.status !== "review_complete").length, icon: UserRoundSearch },
   ];
 
-  // The shared demo case is excluded from deletion; only admins may delete (enforced in the database too).
-  const deletable = filtered.filter((c) => !c.is_demo);
+  // The shared demo case is excluded from deletion; owners delete their own cases, admins any (enforced in the database too).
+  const canDelete = (c: (typeof filtered)[number]) => !c.is_demo && (isAdmin || c.patient_user_id === user?.id);
+  const deletable = filtered.filter(canDelete);
+  const showSelect = deletable.length > 0;
   const toggleCase = (id: string, on: boolean) =>
     setSelected((prev) => {
       const next = new Set(prev);
