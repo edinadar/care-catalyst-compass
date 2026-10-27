@@ -166,7 +166,7 @@ function Dashboard() {
           <FilterSelect label="TPA" allLabel="All TPAs" value={search.tpa} options={uniq("tpa")} onChange={(v) => set("tpa", v)} />
           <FilterSelect label="Status" allLabel="All statuses" value={search.status} options={Object.keys(CASE_STATUS_LABEL)} labels={CASE_STATUS_LABEL} onChange={(v) => set("status", v)} />
         </div>
-        {isAdmin && selected.size > 0 && (
+        {showSelect && selected.size > 0 && (
           <div className="mb-3 flex items-center justify-between gap-3 rounded-md border border-danger/30 bg-danger/5 px-3 py-2">
             <span className="text-sm font-medium">{selected.size} case{selected.size === 1 ? "" : "s"} selected</span>
             <Button size="sm" variant="destructive" onClick={() => setConfirmOpen(true)}>
@@ -178,7 +178,7 @@ function Dashboard() {
           <Table>
             <TableHeader>
               <TableRow>
-                {isAdmin && (
+                {showSelect && (
                   <TableHead className="w-10">
                     <Checkbox
                       aria-label="Select all cases"
@@ -199,15 +199,15 @@ function Dashboard() {
             </TableHeader>
             <TableBody>
               {perCase.length === 0 && (
-                <TableRow><TableCell colSpan={isAdmin ? 9 : 8} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={showSelect ? 9 : 8} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
               )}
               {perCase.map(({ c }) => (
                 <TableRow key={c.id} data-state={selected.has(c.id) ? "selected" : undefined}>
-                  {isAdmin && (
+                  {showSelect && (
                     <TableCell>
                       <Checkbox
                         aria-label={`Select case ${c.patient_name}`}
-                        disabled={c.is_demo}
+                        disabled={!canDelete(c)}
                         checked={selected.has(c.id)}
                         onCheckedChange={(v) => toggleCase(c.id, v === true)}
                       />
