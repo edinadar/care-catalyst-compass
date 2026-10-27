@@ -197,10 +197,20 @@ function Dashboard() {
             </TableHeader>
             <TableBody>
               {perCase.length === 0 && (
-                <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={isAdmin ? 9 : 8} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
               )}
               {perCase.map(({ c }) => (
-                <TableRow key={c.id}>
+                <TableRow key={c.id} data-state={selected.has(c.id) ? "selected" : undefined}>
+                  {isAdmin && (
+                    <TableCell>
+                      <Checkbox
+                        aria-label={`Select case ${c.patient_name}`}
+                        disabled={c.is_demo}
+                        checked={selected.has(c.id)}
+                        onCheckedChange={(v) => toggleCase(c.id, v === true)}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell className="whitespace-nowrap"><CaseIdCell id={c.id} /></TableCell>
                   <TableCell className="font-medium">
                     <div>{c.patient_name}</div>
