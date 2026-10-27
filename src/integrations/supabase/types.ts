@@ -221,6 +221,135 @@ export type Database = {
         }
         Relationships: []
       }
+      coverage_insurers: {
+        Row: {
+          name: string
+        }
+        Insert: {
+          name: string
+        }
+        Update: {
+          name?: string
+        }
+        Relationships: []
+      }
+      coverage_mappings: {
+        Row: {
+          care_type: string
+          id: string
+          insurer: string
+          maximum_amount: number
+          procedure_code: string
+          tpa: string
+          waiting_period: string
+        }
+        Insert: {
+          care_type: string
+          id?: string
+          insurer: string
+          maximum_amount: number
+          procedure_code: string
+          tpa: string
+          waiting_period: string
+        }
+        Update: {
+          care_type?: string
+          id?: string
+          insurer?: string
+          maximum_amount?: number
+          procedure_code?: string
+          tpa?: string
+          waiting_period?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coverage_mappings_insurer_fkey"
+            columns: ["insurer"]
+            isOneToOne: false
+            referencedRelation: "coverage_insurers"
+            referencedColumns: ["name"]
+          },
+          {
+            foreignKeyName: "coverage_mappings_procedure_code_fkey"
+            columns: ["procedure_code"]
+            isOneToOne: false
+            referencedRelation: "coverage_procedures"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "coverage_mappings_tpa_fkey"
+            columns: ["tpa"]
+            isOneToOne: false
+            referencedRelation: "coverage_tpas"
+            referencedColumns: ["name"]
+          },
+        ]
+      }
+      coverage_procedures: {
+        Row: {
+          code: string
+          name: string
+        }
+        Insert: {
+          code: string
+          name: string
+        }
+        Update: {
+          code?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      coverage_sources: {
+        Row: {
+          id: string
+          mapping_id: string
+          original_insurer_cell: string
+          source_file: string
+          source_note: string
+          source_row: number
+          source_sheet: string
+        }
+        Insert: {
+          id?: string
+          mapping_id: string
+          original_insurer_cell: string
+          source_file: string
+          source_note: string
+          source_row: number
+          source_sheet: string
+        }
+        Update: {
+          id?: string
+          mapping_id?: string
+          original_insurer_cell?: string
+          source_file?: string
+          source_note?: string
+          source_row?: number
+          source_sheet?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coverage_sources_mapping_id_fkey"
+            columns: ["mapping_id"]
+            isOneToOne: false
+            referencedRelation: "coverage_mappings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coverage_tpas: {
+        Row: {
+          name: string
+        }
+        Insert: {
+          name: string
+        }
+        Update: {
+          name?: string
+        }
+        Relationships: []
+      }
       documents: {
         Row: {
           ai_summary: string | null

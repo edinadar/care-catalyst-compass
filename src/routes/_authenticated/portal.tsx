@@ -11,7 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DemoBadge, Disclaimer } from "@/components/care/badges";
 import { supabase } from "@/integrations/supabase/client";
-import { casesQuery, checklistsQuery } from "@/lib/queries";
+import { casesQuery, checklistsQuery, coverageQuery } from "@/lib/queries";
+import { CoverageFields } from "@/components/care/CoverageFields";
+import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
 import { mergeChecklists } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
 
@@ -22,9 +24,11 @@ export const Route = createFileRoute("/_authenticated/portal")({
       { name: "description", content: "Enter your insurance details and admission dates to get your document checklist." },
       { property: "og:title", content: "Patient portal — ClaimRight AI" },
       { property: "og:description", content: "Your personalised cashless pre-authorisation checklist." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(casesQuery), context.queryClient.ensureQueryData(checklistsQuery)]),
+  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(casesQuery), context.queryClient.ensureQueryData(checklistsQuery), context.queryClient.ensureQueryData(coverageQuery)]),
   component: Portal,
 });
 
@@ -42,12 +46,13 @@ const schema = z
   .refine((v) => !v.discharge_date || v.discharge_date >= v.admission_date, { message: "Discharge must be on or after admission", path: ["discharge_date"] });
 
 type Form = z.input<typeof schema>;
-const blank: Form = { patient_name: "Rahul Sharma", hospital: "Max Healthcare", insurer: "AuroraCare Health Insurance", tpa: "", policy_number: "", admission_date: "", discharge_date: "", procedure_name: "" };
+const blank: Form = { patient_name: "Rahul Sharma", hospital: "Max Healthcare", insurer: "", tpa: "", policy_number: "", admission_date: "", discharge_date: "", procedure_name: "" };
 
 function Portal() {
   const { user } = useAuth();
   const { data: cases } = useSuspenseQuery(casesQuery);
   const { data: lists } = useSuspenseQuery(checklistsQuery);
+  const { data: coverage } = useSuspenseQuery(coverageQuery);
   const qc = useQueryClient();
   const navigate = useNavigate();
   const mine = cases.filter((c) => c.patient_user_id === user?.id && !c.is_demo);
@@ -75,6 +80,7 @@ function Portal() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!user) return;
+    if (!isSupportedCoverage(coverage, form)) { setErrors({ coverage: UNSUPPORTED_COVERAGE }); return; }
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       setErrors(Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])));
@@ -128,20 +134,19 @@ function Portal() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Patient name" error={errors["patient_name"]}><Input value={form.patient_name} onChange={(e) => set("patient_name")(e.target.value)} /></Field>
                 <Field label="Policy number" error={errors["policy_number"]}><Input placeholder="As on your health card" value={form.policy_number} onChange={(e) => set("policy_number")(e.target.value)} /></Field>
-                <Field label="Insurer" error={errors["insurer"]}><Combo value={form.insurer} options={byType("insurer")} onChange={set("insurer")} placeholder="Insurer name" /></Field>
-                <Field label="TPA (optional)" error={errors["tpa"]}><Combo value={form.tpa} options={byType("tpa")} onChange={set("tpa")} placeholder="Leave blank if none" /></Field>
               </div>
+              <CoverageFields rows={coverage} value={form} onChange={(v) => { setForm((f) => ({ ...f, ...v })); setErrors({}); }} />
+              {errors["coverage"] && <p role="alert" className="text-sm text-danger">{errors["coverage"]}</p>}
             </section>
             <section className="space-y-4">
               <h2 className="flex items-center gap-2 font-semibold"><CalendarDays className="h-4 w-4 text-primary" /> Admission</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Hospital" error={errors["hospital"]}><Combo value={form.hospital} options={byType("hospital")} onChange={set("hospital")} placeholder="Hospital name" /></Field>
-                <Field label="Procedure / treatment" error={errors["procedure_name"]}><Input value={form.procedure_name} onChange={(e) => set("procedure_name")(e.target.value)} /></Field>
                 <Field label="Admission date" error={errors["admission_date"]}><Input type="date" value={form.admission_date} onChange={(e) => set("admission_date")(e.target.value)} /></Field>
                 <Field label="Expected discharge (optional)" error={errors["discharge_date"]}><Input type="date" min={form.admission_date || undefined} value={form.discharge_date} onChange={(e) => set("discharge_date")(e.target.value)} /></Field>
               </div>
             </section>
-            <Button type="submit" disabled={busy} className="w-full sm:w-auto">{editing === "new" ? "Save & see my checklist" : "Update details"}</Button>
+            <Button type="submit" disabled={busy || !isSupportedCoverage(coverage, form)} className="w-full sm:w-auto">{editing === "new" ? "Save & see my checklist" : "Update details"}</Button>
           </form>
         </Card>
 

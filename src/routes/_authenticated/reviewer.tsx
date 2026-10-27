@@ -9,7 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CaseStatusBadge, DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
 import { supabase } from "@/integrations/supabase/client";
-import { caseQuery, casesQuery } from "@/lib/queries";
+import { caseQuery, casesQuery, coverageQuery } from "@/lib/queries";
+import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
 import { docTypeLabel } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
 
@@ -61,15 +62,19 @@ function ReviewerPage() {
 
 function ReviewPanel({ caseId }: { caseId: string }) {
   const { data } = useSuspenseQuery(caseQuery(caseId));
+  const { data: coverage } = useSuspenseQuery(coverageQuery);
   const { user, isAdmin } = useAuth();
   const qc = useQueryClient();
   const [note, setNote] = useState("");
   const [status, setStatus] = useState<string>("under_review");
-  const c = data.case!;
+  const c = data.case;
+  if (!c) return <p>This case is unavailable.</p>;
+  const supported = isSupportedCoverage(coverage, c);
   const canAct = isAdmin || c.assigned_reviewer_id === user?.id;
 
   async function submit() {
-    if (!user) return;
+    if (!user || !c) return;
+    if (!supported) { toast.error(UNSUPPORTED_COVERAGE); return; }
     const up = await supabase.from("cases").update({ status: status as never, needs_human_review: status === "review_complete" ? false : c.needs_human_review }).eq("id", caseId);
     if (up.error) { toast.error(up.error.message); return; }
     if (note.trim()) {
@@ -113,7 +118,8 @@ function ReviewPanel({ caseId }: { caseId: string }) {
               </SelectContent>
             </Select>
             <Textarea placeholder="Note for the patient (plain language)" value={note} onChange={(e) => setNote(e.target.value)} />
-            <Button onClick={submit}>Save review</Button>
+            <Button onClick={submit} disabled={!supported}>Save review</Button>
+            {!supported && <p role="alert" className="text-sm text-danger">{UNSUPPORTED_COVERAGE}</p>}
             <p className="text-[11px] text-muted-foreground">"Review complete" means documents were checked — it is not an insurer approval.</p>
           </div>
         ) : (
