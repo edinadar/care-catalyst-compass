@@ -131,7 +131,7 @@ function Portal() {
           <Select value={editing} onValueChange={pick}>
             <SelectTrigger className="w-72 bg-card"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="new">+ New admission</SelectItem>
+              <SelectItem value="new">+ New Case</SelectItem>
               {mine.map((c) => <SelectItem key={c.id} value={c.id}>{c.patient_name} · {c.hospital} · {c.admission_date ?? "no date"}</SelectItem>)}
             </SelectContent>
           </Select>
