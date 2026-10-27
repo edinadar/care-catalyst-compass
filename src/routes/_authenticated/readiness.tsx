@@ -90,6 +90,18 @@ function Readiness({ caseId }: { caseId: string }) {
     if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["case", caseId] });
   }
+  async function addNote() {
+    const text = note.trim();
+    if (!text || !user) return;
+    setSavingNote(true);
+    const { error } = await supabase.from("reviewer_notes").insert({ case_id: caseId, reviewer_id: user.id, reviewer_name: displayName(user), note: text });
+    setSavingNote(false);
+    if (error) { toast.error(error.message); return; }
+    setNote("");
+    qc.invalidateQueries({ queryKey: ["case", caseId] });
+    qc.invalidateQueries({ queryKey: ["notes"] });
+    toast.success("Note saved — it now appears on the Dashboard.");
+  }
 
   return (
     <>
@@ -159,12 +171,32 @@ function Readiness({ caseId }: { caseId: string }) {
         </ul>
       </Card>
 
-      {data.notes.length > 0 && (
-        <Card className="p-5 shadow-card">
-          <h3 className="font-semibold">Reviewer notes</h3>
-          {data.notes.map((n) => <p key={n.id} className="mt-2 text-sm"><b>{n.reviewer_name ?? "Reviewer"}:</b> {n.note}</p>)}
-        </Card>
-      )}
+      <Card className="p-5 shadow-card">
+        <h3 className="font-semibold">Notes &amp; updates</h3>
+        <p className="mt-1 text-xs text-muted-foreground">Write updates and observations about this case. The latest note is shown on the Dashboard cases table.</p>
+        {!c.is_demo && (
+          <div className="mt-3 space-y-2">
+            <Textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={3}
+              maxLength={1000}
+              placeholder="e.g. Called the hospital — revised cost estimate expected tomorrow."
+              aria-label="Add a note"
+            />
+            <Button onClick={addNote} disabled={savingNote || !note.trim()}>{savingNote ? "Saving…" : "Save note"}</Button>
+          </div>
+        )}
+        <ul className="mt-4 space-y-2">
+          {data.notes.length === 0 && <li className="text-sm text-muted-foreground">No notes yet.</li>}
+          {data.notes.map((n) => (
+            <li key={n.id} className="border-t pt-2 text-sm">
+              <b>{n.reviewer_name ?? "Team"}:</b> {n.note}
+              <span className="ml-2 text-[11px] text-muted-foreground">{new Date(n.created_at).toLocaleString()}</span>
+            </li>
+          ))}
+        </ul>
+      </Card>
     </>
   );
 }
