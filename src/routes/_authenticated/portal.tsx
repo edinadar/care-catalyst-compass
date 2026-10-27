@@ -78,6 +78,10 @@ function Portal() {
   }
   const set = (k: keyof Form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
 
+  function viewChecklist() {
+    document.getElementById("portal-checklist")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!user) return;
@@ -147,11 +151,19 @@ function Portal() {
                 <Field label="Expected discharge (optional)" error={errors["discharge_date"]}><Input type="date" min={form.admission_date || undefined} value={form.discharge_date} onChange={(e) => set("discharge_date")(e.target.value)} /></Field>
               </div>
             </section>
-            <Button type="submit" disabled={busy || !isSupportedCoverage(coverage, form)} className="w-full sm:w-auto">{editing === "new" ? "Save & see my checklist" : "Update details"}</Button>
+            {editing === "new" ? (
+              <div className="flex flex-wrap gap-3">
+                <Button type="button" variant="outline" onClick={viewChecklist}>View Checklist</Button>
+                <Button type="submit" disabled={busy || !isSupportedCoverage(coverage, form)}>Create Case</Button>
+                <Button type="button" variant="outline" onClick={() => navigate({ to: "/upload" })}>Upload Documents</Button>
+              </div>
+            ) : (
+              <Button type="submit" disabled={busy || !isSupportedCoverage(coverage, form)}>Update details</Button>
+            )}
           </form>
         </Card>
 
-        <Card className="h-fit p-6 shadow-card">
+        <Card id="portal-checklist" className="h-fit scroll-mt-20 p-6 shadow-card">
           <h2 className="flex items-center gap-2 font-semibold"><ListChecks className="h-4 w-4 text-primary" /> Your document checklist</h2>
           {checklist.length === 0 ? (
             <p className="mt-3 text-sm text-muted-foreground">We don't have a checklist for this hospital or insurer yet. Ask the hospital insurance desk for their list.</p>
