@@ -29,6 +29,13 @@
       "when": 1793101902170,
       "tag": "0003_coverage_reference_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793118549735,
+      "tag": "0004_owner_delete_cases",
+      "breakpoints": true
     }
   ]
 }
