@@ -86,7 +86,7 @@ function Dashboard() {
     { label: "Human reviews pending", value: filtered.filter((c) => c.needs_human_review && c.status !== "review_complete").length, icon: UserRoundSearch },
   ];
 
-  const featured = ["Max Healthcare", "AuroraCare Health Insurance"]
+  const featured = ["Max Healthcare", "ICICI Lombard"]
     .map((n) => checklists.find((l) => l.entity_name === n))
     .filter(Boolean) as typeof checklists;
 

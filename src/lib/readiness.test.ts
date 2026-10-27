@@ -53,13 +53,13 @@ import { mergeChecklists } from "./readiness";
 describe("checklist auto-population", () => {
   const lists = [
     { entity_name: "Max Healthcare", checklist_items: [{ doc_type: "id_proof", label: "ID", required: true }, { doc_type: "cost_estimate", label: "Estimate", required: true }] },
-    { entity_name: "AuroraCare Health Insurance", checklist_items: [{ doc_type: "id_proof", label: "KYC", required: true }, { doc_type: "reports", label: "Reports", required: true }] },
+    { entity_name: "ICICI Lombard", checklist_items: [{ doc_type: "id_proof", label: "KYC", required: true }, { doc_type: "reports", label: "Reports", required: true }] },
     { entity_name: "Other Insurer", checklist_items: [{ doc_type: "prescription", label: "Rx", required: true }] },
   ];
   it("combines only the chosen hospital and insurer, one row per document", () => {
     const rows = mergeChecklists(lists, ["Max Healthcare", "auroracare health insurance", null]);
     expect(rows.map((r) => r.doc_type).sort()).toEqual(["cost_estimate", "id_proof", "reports"]);
-    expect(rows.find((r) => r.doc_type === "id_proof")?.sources).toEqual(["Max Healthcare", "AuroraCare Health Insurance"]);
+    expect(rows.find((r) => r.doc_type === "id_proof")?.sources).toEqual(["Max Healthcare", "ICICI Lombard"]);
   });
   it("is empty when nothing matches", () => {
     expect(mergeChecklists(lists, ["Unknown"])).toEqual([]);
