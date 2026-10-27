@@ -17,8 +17,8 @@ export function CoverageFields({ rows, value, onChange }: { rows: CoverageRow[];
     <div className="grid gap-4 sm:grid-cols-2">
       {fields.map((f) => <div key={f.key} className="min-w-0 space-y-1.5">
         <Label htmlFor={`coverage-${f.key}`}>{f.label}</Label>
-        <Select value={f.options.includes(value[f.key]) ? value[f.key] : ""} disabled={f.disabled} onValueChange={(v) => onChange(changeCoverage(value, f.key, v))}>
-          <SelectTrigger id={`coverage-${f.key}`} aria-label={f.label}><SelectValue placeholder={`Choose ${f.label.toLowerCase()}`} /></SelectTrigger>
+        <Select value={value[f.key]} disabled={f.disabled} onValueChange={(v) => { if (v) onChange(changeCoverage(value, f.key, v)); }}>
+          <SelectTrigger id={`coverage-${f.key}`} aria-label={f.label} title={value[f.key] || undefined}><SelectValue placeholder={`Choose ${f.label.toLowerCase()}`}>{value[f.key] || undefined}</SelectValue></SelectTrigger>
           <SelectContent>{f.options.map((v) => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
         </Select>
       </div>)}
