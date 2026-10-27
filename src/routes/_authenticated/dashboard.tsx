@@ -189,11 +189,13 @@ function Dashboard() {
 
       <Disclaimer />
       <div className="border-t pt-3">
-        <Button asChild variant="link" className="px-0">
-          <Link to="/activity" target="_blank" rel="noopener noreferrer" aria-label="Recent activity (opens in a new tab)">
-            <Activity className="h-4 w-4" /> Recent activity <ExternalLink className="h-3.5 w-3.5" />
+          <Link
+            to="/activity"
+            aria-label="Recent activity"
+            className="inline-flex items-center gap-2 text-sm underline-offset-4 hover:underline"
+          >
+            <Activity className="h-4 w-4" /> Recent activity
           </Link>
-        </Button>
       </div>
     </main>
   );
