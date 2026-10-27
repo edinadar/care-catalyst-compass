@@ -1,7 +1,7 @@
 # ClaimRight AI roadmap
 - [x] Cloud: auth, roles, cases, documents, checklists, validations, action items, reviewer notes, activity
 - [x] Private document storage + permissions
-- [x] Pages: Patient Dashboard, Create Case, Document Upload, Readiness Checker, Reviewer Dashboard, Analytics
+- [x] Pages: Patient Dashboard, Create Case, Document Upload, Readiness Checker, Reviewer Dashboard
 - [x] AI document analysis (PDF/JPG/PNG) + action checklist + route unclear to human review
 - [x] Sample demo case: Rahul Sharma / Max Healthcare / ICICI Lombard
 - [x] Dashboard: summary cards, cases table w/ search+filters, Max/ICICI checklists, recent activity, charts (blue/white theme)
@@ -11,3 +11,4 @@
 - [x] Frontend/backend validation and supported/unsupported flow tests
 - [x] Move document problem summary to Dashboard beside Document readiness
 - [x] Replace Dashboard activity panel with a bottom link opening the activity log in a new tab
+- [x] Remove the Analytics page; /analytics now redirects to the Dashboard
