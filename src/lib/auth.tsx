@@ -40,3 +40,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 export const useAuth = () => useContext(Ctx);
+
+/** Best available name for a signed-in user: entered name, OAuth name, then email prefix. */
+export function displayName(user: User | null): string {
+  const meta = (user?.user_metadata ?? {}) as Record<string, unknown>;
+  const keep = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : "");
+  return keep(meta["full_name"]) || keep(meta["name"]) || (user?.email ? user.email.split("@")[0] ?? "" : "");
+}
