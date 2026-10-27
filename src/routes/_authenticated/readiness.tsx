@@ -10,7 +10,8 @@ import { Progress } from "@/components/ui/progress";
 import { CasePicker } from "@/components/care/CasePicker";
 import { CaseStatusBadge, DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
 import { supabase } from "@/integrations/supabase/client";
-import { caseQuery, casesQuery, checklistsQuery } from "@/lib/queries";
+import { caseQuery, casesQuery, checklistsQuery, coverageQuery } from "@/lib/queries";
+import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
 import { docTypeLabel, evaluateChecklist, needsHumanReview, nextCaseStatus, readinessScore, type DocStatus } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
 
@@ -51,6 +52,7 @@ function ReadinessPage() {
 function Readiness({ caseId }: { caseId: string }) {
   const { data } = useSuspenseQuery(caseQuery(caseId));
   const { data: lists } = useSuspenseQuery(checklistsQuery);
+  const { data: coverage } = useSuspenseQuery(coverageQuery);
   const { user } = useAuth();
   const qc = useQueryClient();
   const c = data.case;
@@ -61,10 +63,12 @@ function Readiness({ caseId }: { caseId: string }) {
   const rows = evaluateChecklist(items, data.validations as never);
   const score = readinessScore(rows);
   const human = needsHumanReview(rows) || c.needs_human_review;
+  const supported = isSupportedCoverage(coverage, c);
   const latestByType = (t: string) => data.validations.filter((v) => v.doc_type === t);
 
   async function save() {
-    const status = c!.status === "under_review" || c!.status === "review_complete" ? c!.status : nextCaseStatus(rows);
+    if (!c || !supported) { toast.error(UNSUPPORTED_COVERAGE); return; }
+    const status = c.status === "under_review" || c.status === "review_complete" ? c.status : nextCaseStatus(rows);
     const { error } = await supabase.from("cases").update({ readiness_score: score, status, needs_human_review: human }).eq("id", caseId);
     if (error) { toast.error(error.message); return; }
     if (user) await supabase.from("activity_log").insert({ case_id: caseId, actor_id: user.id, kind: "validation", message: `Readiness updated to ${score}%` });
@@ -72,6 +76,7 @@ function Readiness({ caseId }: { caseId: string }) {
     toast.success("Readiness saved");
   }
   async function requestReview() {
+    if (!supported) { toast.error(UNSUPPORTED_COVERAGE); return; }
     const { error } = await supabase.from("cases").update({ needs_human_review: true }).eq("id", caseId);
     if (error) { toast.error(error.message); return; }
     qc.invalidateQueries();
@@ -103,11 +108,12 @@ function Readiness({ caseId }: { caseId: string }) {
         </div>
         {!c.is_demo && (
           <div className="mt-4 flex flex-wrap gap-2">
-            <Button onClick={save}>Save readiness</Button>
-            <Button variant="outline" onClick={requestReview}>Ask a person to review</Button>
+            <Button onClick={save} disabled={!supported}>Save readiness</Button>
+            <Button variant="outline" onClick={requestReview} disabled={!supported}>Ask a person to review</Button>
             <Button asChild variant="ghost"><Link to="/upload" search={{ caseId }}>Upload more</Link></Button>
           </div>
         )}
+        {!supported && <p role="alert" className="mt-3 text-sm text-danger">{UNSUPPORTED_COVERAGE} Existing case details are retained. <Link to="/portal" className="underline">Update your selection in My Portal.</Link></p>}
       </Card>
 
       <Card className="p-5 shadow-card">
