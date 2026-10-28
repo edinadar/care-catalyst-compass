@@ -12,6 +12,7 @@ import { CasePicker } from "@/components/care/CasePicker";
 import { CaseUploads } from "@/components/care/CaseUploads";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CaseStatusBadge, DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
+import { ResultPoints } from "@/components/care/ResultPoints";
 import { supabase } from "@/integrations/supabase/client";
 import { caseQuery, casesQuery, checklistsQuery, coverageQuery } from "@/lib/queries";
 import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
@@ -150,7 +151,8 @@ function Readiness({ caseId }: { caseId: string }) {
                     <Button size="sm" variant="outline" onClick={() => setUploadType(r.doc_type)} aria-label={`Upload ${r.label}`}><FileUp className="h-4 w-4" />Upload</Button>
                   </div>
                 </div>
-                {v?.explanation && <p className="mt-1 text-sm text-muted-foreground">{v.issue ? <b className="text-foreground">{v.issue}. </b> : null}{v.explanation}</p>}
+                {v?.issue && <p className="mt-1 text-sm font-semibold text-foreground">{v.issue}</p>}
+                <ResultPoints text={v?.explanation} className="mt-1 text-sm text-muted-foreground" />
                 {v && <p className="mt-1 text-[11px] text-muted-foreground">Checked by {v.source === "ai" ? "AI" : v.source === "demo" ? "demo simulation" : v.source}{v.confidence != null ? ` · confidence ${Math.round(Number(v.confidence) * 100)}%` : ""}</p>}
                 {!v && <p className="mt-1 text-sm text-muted-foreground">Upload your {docTypeLabel(r.doc_type).toLowerCase()} to check it.</p>}
                 {r.doc_type === "id_proof" && <p className="mt-1 text-[11px] text-muted-foreground">Accepted photo IDs: {approvedIdListText()}.</p>}

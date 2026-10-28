@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CaseStatusBadge, DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
+import { ResultPoints } from "@/components/care/ResultPoints";
 import { supabase } from "@/integrations/supabase/client";
 import { caseQuery, casesQuery, coverageQuery } from "@/lib/queries";
 import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
@@ -102,7 +103,8 @@ function ReviewPanel({ caseId }: { caseId: string }) {
           {data.validations.map((v) => (
             <li key={v.id} className="py-2 text-sm">
               <div className="flex items-center justify-between gap-2"><b>{docTypeLabel(v.doc_type)}</b><StatusBadge status={v.status} /></div>
-              <p className="text-muted-foreground">{v.issue ? `${v.issue}. ` : ""}{v.explanation}</p>
+              {v.issue && <p className="mt-1 font-semibold text-foreground">{v.issue}</p>}
+              <ResultPoints text={v.explanation} className="text-muted-foreground" />
             </li>
           ))}
         </ul>

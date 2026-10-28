@@ -10,6 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DemoBadge, StatusBadge } from "@/components/care/badges";
+import { ResultPoints } from "@/components/care/ResultPoints";
 import { supabase } from "@/integrations/supabase/client";
 import { analyzeDocument } from "@/lib/analyze.functions";
 import { caseQuery } from "@/lib/queries";
@@ -154,8 +155,13 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
       {lastResult && (
         <Card className="p-5 shadow-card">
           <div className="flex flex-wrap items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /><h3 className="font-semibold">AI result</h3><StatusBadge status={lastResult.status} /></div>
-          <p className="mt-2 text-sm">{lastResult.summary}</p>
-          {lastResult.issues.map((i, n) => <p key={n} className="mt-2 text-sm"><b>{i.issue}:</b> {i.explanation}</p>)}
+          <ResultPoints text={lastResult.summary} className="mt-2 text-sm" />
+          {lastResult.issues.map((i, n) => (
+            <div key={n} className="mt-2">
+              <p className="text-sm font-semibold">{i.issue}</p>
+              <ResultPoints text={i.explanation} className="text-sm" />
+            </div>
+          ))}
           {lastResult.status === "unclear" && <p className="mt-2 text-sm text-unclear">This has been routed to a human reviewer.</p>}
         </Card>
       )}
@@ -180,7 +186,7 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
                 <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2"><span className="text-sm font-medium">{docTypeLabel(d.doc_type)}</span><StatusBadge status={d.status} /></div>
                 <div className="truncate text-xs text-muted-foreground">{d.file_name}{!d.storage_path && " (demo — no file stored)"}</div>
-                {d.ai_summary && <div className="mt-1 text-xs">{d.ai_summary}</div>}
+                <ResultPoints text={d.ai_summary} className="mt-1 text-xs" />
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
