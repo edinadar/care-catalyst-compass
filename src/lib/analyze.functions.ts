@@ -1,12 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { applySampleAcceptance, isMarkedSample, sampleAcceptanceEnabled, sampleDocumentResult, type DocumentAnalysis } from "./sample-documents";
+import { documentCheckStatus, type DocumentAnalysis } from "./document-analysis";
 import { z } from "zod";
 import { approvedIdListText } from "./readiness";
 
 export const analyzeDocument = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { documentId: string; acceptTestingSamples?: boolean }) => z.object({ documentId: z.string().uuid(), acceptTestingSamples: z.boolean().optional() }).parse(input))
+  .inputValidator((input: { documentId: string }) => z.object({ documentId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { data: doc, error } = await supabase.from("documents").select("*").eq("id", data.documentId).single();
@@ -15,7 +15,6 @@ export const analyzeDocument = createServerFn({ method: "POST" })
 
     const { data: c } = await supabase.from("cases").select("*").eq("id", doc.case_id).single();
     if (!c) throw new Error("Case not found");
-    const testingSamples = sampleAcceptanceEnabled(import.meta.env.DEV, data.acceptTestingSamples === true);
 
     const { data: lists } = await supabase
       .from("checklists")
@@ -38,12 +37,8 @@ export const analyzeDocument = createServerFn({ method: "POST" })
 
     const { analyzeDocumentWithAI } = await import("./ai-gateway.server");
     let analysis: DocumentAnalysis;
-    let sampleAccepted = testingSamples && isMarkedSample(doc.file_name ?? "", false);
     try {
-      if (sampleAccepted) {
-        analysis = sampleDocumentResult(doc.doc_type);
-      } else {
-        const result = await analyzeDocumentWithAI({
+        analysis = await analyzeDocumentWithAI({
           base64,
           mime: doc.mime_type,
           fileName: doc.file_name ?? "document",
@@ -51,9 +46,6 @@ export const analyzeDocument = createServerFn({ method: "POST" })
           caseContext: `Patient ${c.patient_name}; hospital ${c.hospital}; insurer ${c.insurer}; TPA ${c.tpa ?? "none"}; policy ${c.policy_number ?? "unknown"}; admission ${c.admission_date ?? "unknown"}; procedure ${c.procedure_name ?? "unknown"}; estimate ₹${c.estimated_cost ?? "unknown"}`,
           checklistGuidance: [guidance, approvedIdRule].filter(Boolean).join("; ") || "No specific guidance",
         });
-        sampleAccepted = testingSamples && isMarkedSample(doc.file_name ?? "", result.is_sample);
-        analysis = applySampleAcceptance(result, testingSamples, sampleAccepted);
-      }
     } catch (e: unknown) {
       const status = (e as { statusCode?: number })?.statusCode;
       if (status === 402) throw new Error("AI credits have run out. Add credits in Settings → Plans & credits.");
@@ -62,7 +54,7 @@ export const analyzeDocument = createServerFn({ method: "POST" })
     }
 
     // Low-confidence results are treated as Unclear and routed to a person.
-    const status = analysis.confidence < 0.5 && analysis.status !== "missing" ? "unclear" : analysis.status;
+    const status = documentCheckStatus(analysis);
 
     const { error: updateError } = await supabase.from("documents").update({ status, ai_summary: analysis.summary }).eq("id", doc.id).select("id").single();
     if (updateError) throw new Error("Could not save the document check. You may not have permission to edit this case.");
@@ -75,8 +67,8 @@ export const analyzeDocument = createServerFn({ method: "POST" })
         status,
         issue: i.issue,
         explanation: i.explanation,
-        source: sampleAccepted ? "demo" : "ai",
-        confidence: sampleAccepted ? null : analysis.confidence,
+        source: "ai",
+        confidence: analysis.confidence,
       })),
     );
     if (validationError) throw new Error("Could not save the readiness result. Please try again.");
@@ -88,7 +80,7 @@ export const analyzeDocument = createServerFn({ method: "POST" })
       case_id: c.id,
       actor_id: userId,
       kind: "validation",
-      message: sampleAccepted ? `Sample accepted for testing: ${doc.file_name}` : `AI checked ${doc.file_name}: ${status.replace("_", " ")}`,
+      message: `AI checked ${doc.file_name}: ${status.replace("_", " ")}`,
     });
-    return { status, summary: analysis.summary, issues: analysis.issues, actions: analysis.actions, sampleAccepted };
+    return { status, summary: analysis.summary, issues: analysis.issues, actions: analysis.actions };
   });

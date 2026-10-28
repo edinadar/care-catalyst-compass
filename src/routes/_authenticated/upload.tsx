@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CasePicker } from "@/components/care/CasePicker";
 import { DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
@@ -66,7 +65,6 @@ function CaseUploads({ caseId }: { caseId: string }) {
   const [docType, setDocType] = useState("insurance_card");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [acceptTestingSamples, setAcceptTestingSamples] = useState(import.meta.env.DEV);
   const [lastResult, setLastResult] = useState<Awaited<ReturnType<typeof analyzeDocument>> | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -113,9 +111,9 @@ function CaseUploads({ caseId }: { caseId: string }) {
   async function runAnalysis(id: string) {
     setBusy(id);
     try {
-      const r = await analyze({ data: { documentId: id, acceptTestingSamples } });
+      const r = await analyze({ data: { documentId: id } });
       setLastResult(r);
-      toast.success(r.sampleAccepted ? "Sample accepted for testing" : "AI check complete");
+      toast.success("AI check complete");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "AI check failed");
     } finally {
@@ -183,18 +181,12 @@ function CaseUploads({ caseId }: { caseId: string }) {
           {docType === "id_proof" && (
             <p className="mt-3 text-xs text-muted-foreground">Accepted photo IDs: {approvedIdListText()}.</p>
           )}
-          {import.meta.env.DEV && (
-            <div className="mt-4 flex items-center gap-3 border-t pt-4">
-              <Switch id="testing-samples" checked={acceptTestingSamples} onCheckedChange={setAcceptTestingSamples} disabled={!!busy} />
-              <Label htmlFor="testing-samples">Testing phase: accept marked sample documents</Label>
-            </div>
-          )}
         </Card>
       )}
 
       {lastResult && (
         <Card className="p-5 shadow-card">
-          <div className="flex flex-wrap items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /><h3 className="font-semibold">{lastResult.sampleAccepted ? "Sample result" : "AI result"}</h3><StatusBadge status={lastResult.status} /></div>
+          <div className="flex flex-wrap items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /><h3 className="font-semibold">AI result</h3><StatusBadge status={lastResult.status} /></div>
           <p className="mt-2 text-sm">{lastResult.summary}</p>
           {lastResult.issues.map((i, n) => <p key={n} className="mt-2 text-sm"><b>{i.issue}:</b> {i.explanation}</p>)}
           {lastResult.status === "unclear" && <p className="mt-2 text-sm text-unclear">This has been routed to a human reviewer.</p>}
