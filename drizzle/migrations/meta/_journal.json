@@ -50,6 +50,13 @@
       "when": 1793203023502,
       "tag": "0006_document_action_provenance",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793203402362,
+      "tag": "0007_limit_document_type_uploads",
+      "breakpoints": true
     }
   ]
 }

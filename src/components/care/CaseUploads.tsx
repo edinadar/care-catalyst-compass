@@ -18,6 +18,7 @@ import { ACCEPTED_MIME, DOC_TYPES, approvedIdListText, docTypeLabel } from "@/li
 import { useAuth } from "@/lib/auth";
 import { deleteUploadedDocuments } from "@/lib/document-deletion";
 import { replaceUploadedDocument, type ReplacementTarget } from "@/lib/document-replacement";
+import { canUploadDocument, MAX_FILES_PER_DOCUMENT_TYPE, uploadedFileCount } from "@/lib/document-upload-limit";
 
 export function CaseUploads({ caseId, initialDocType }: { caseId: string; initialDocType?: string | undefined }) {
   const { data } = useSuspenseQuery(caseQuery(caseId));
@@ -39,6 +40,8 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
   const uploads = canManage ? data.documents.filter((d) => d.storage_path) : [];
   const selectedDocuments = uploads.filter((d) => selected.has(d.id));
   const allSelected = uploads.length > 0 && selectedDocuments.length === uploads.length;
+  const typeFileCount = uploadedFileCount(data.documents, docType);
+  const uploadLimitReached = !canUploadDocument(data.documents, docType);
 
   async function deleteSelected() {
     if (!canManage || !selectedDocuments.length || busy) return;
@@ -89,6 +92,10 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
   async function upload(uploadFile = file, uploadType = docType, replacement?: ReplacementTarget) {
     if (!uploadFile || !user || busy) return;
     if (replacement && !canManage) return;
+    if (!canUploadDocument(data.documents, uploadType, Boolean(replacement))) {
+      toast.error("Maximum 5 files per document type. Re-upload an existing file or delete one before adding another.");
+      return;
+    }
     if (!ACCEPTED_MIME.includes(uploadFile.type)) { toast.error("Only PDF, JPG or PNG files are supported."); return; }
     if (uploadFile.size > 10 * 1024 * 1024) { toast.error("File is larger than 10 MB."); return; }
     setBusy("upload");
@@ -173,16 +180,18 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>{DOC_TYPES.map((d) => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}{initialDocType && !DOC_TYPES.some((d) => d.value === initialDocType) && <SelectItem value={initialDocType}>{docTypeLabel(initialDocType)}</SelectItem>}</SelectContent>
               </Select>
+              <p className="text-xs text-muted-foreground">{typeFileCount} / {MAX_FILES_PER_DOCUMENT_TYPE} files saved</p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="file">File</Label>
-              <input id="file" type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              <input id="file" type="file" accept=".pdf,.jpg,.jpeg,.png" disabled={uploadLimitReached || !!busy} onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                 className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-primary-soft file:px-3 file:py-2 file:text-primary" />
             </div>
-            <Button onClick={() => void upload()} disabled={!file || !!busy}>
+            <Button onClick={() => void upload()} disabled={!file || !!busy || uploadLimitReached}>
               {busy === "upload" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />} Upload & check
             </Button>
           </div>
+          {uploadLimitReached && <p className="mt-3 text-sm text-attention">Maximum 5 files saved for this document type. Re-upload an existing file or delete one to add another.</p>}
           {docType === "id_proof" && (
             <p className="mt-3 text-xs text-muted-foreground">Accepted photo IDs: {approvedIdListText()}.</p>
           )}
