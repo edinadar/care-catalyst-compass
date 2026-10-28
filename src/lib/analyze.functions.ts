@@ -70,7 +70,7 @@ export const analyzeDocument = createServerFn({ method: "POST" })
         status,
         issue: i.issue,
         explanation: i.explanation,
-        source: sampleAccepted ? "testing_sample" : "ai",
+        source: sampleAccepted ? "demo" : "ai",
         confidence: sampleAccepted ? null : analysis.confidence,
       })),
     );
