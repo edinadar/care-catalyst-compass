@@ -1,4 +1,5 @@
 # ClaimRight AI roadmap
+- [ ] Keep only latest needed action points and verify duplicate cleanup
 - [x] Re-upload replaces the selected saved document and runs normal checks; verified replacement without duplicates
 - [x] Rename saved-document labels and verify Re-upload in the Readiness dialog
 - [x] Select uploaded documents and confirm deletion; verify files and linked checks are removed
