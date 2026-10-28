@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
-import { Loader2, UserRoundSearch } from "lucide-react";
+import { FileUp, Loader2, UserRoundSearch } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -140,9 +140,14 @@ function Readiness({ caseId }: { caseId: string }) {
             const v = latestByType(r.doc_type)[0];
             return (
               <li key={r.doc_type} className="py-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium">{r.label}</span>
-                  <StatusBadge status={r.status as DocStatus} />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="min-w-0 flex-1 text-sm font-medium">{r.label}</span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <StatusBadge status={r.status as DocStatus} />
+                    <Button asChild size="sm" variant="outline">
+                      <Link to="/upload" search={{ caseId, docType: r.doc_type }} aria-label={`Upload ${r.label}`}><FileUp className="h-4 w-4" />Upload</Link>
+                    </Button>
+                  </div>
                 </div>
                 {v?.explanation && <p className="mt-1 text-sm text-muted-foreground">{v.issue ? <b className="text-foreground">{v.issue}. </b> : null}{v.explanation}</p>}
                 {v && <p className="mt-1 text-[11px] text-muted-foreground">Checked by {v.source === "ai" ? "AI" : v.source === "demo" ? "demo simulation" : v.source}{v.confidence != null ? ` · confidence ${Math.round(Number(v.confidence) * 100)}%` : ""}</p>}

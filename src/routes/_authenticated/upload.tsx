@@ -20,7 +20,10 @@ import { useAuth } from "@/lib/auth";
 import { deleteUploadedDocuments } from "@/lib/document-deletion";
 
 export const Route = createFileRoute("/_authenticated/upload")({
-  validateSearch: (s: Record<string, unknown>): { caseId?: string | undefined } => ({ caseId: typeof s["caseId"] === "string" ? s["caseId"] : undefined }),
+  validateSearch: (s: Record<string, unknown>): { caseId?: string | undefined; docType?: string | undefined } => ({
+    caseId: typeof s["caseId"] === "string" ? s["caseId"] : undefined,
+    docType: typeof s["docType"] === "string" && s["docType"].trim() ? s["docType"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Upload documents — ClaimRight AI" },
@@ -36,7 +39,7 @@ export const Route = createFileRoute("/_authenticated/upload")({
 });
 
 function UploadPage() {
-  const { caseId } = Route.useSearch();
+  const { caseId, docType } = Route.useSearch();
   const navigate = useNavigate({ from: "/upload" });
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-6">
@@ -47,7 +50,7 @@ function UploadPage() {
       <CasePicker value={caseId} onChange={(id) => navigate({ search: { caseId: id } })} />
       {caseId ? (
         <Suspense fallback={<Loader2 className="h-5 w-5 animate-spin" />}>
-          <CaseUploads key={caseId} caseId={caseId} />
+          <CaseUploads key={`${caseId}:${docType ?? "insurance_card"}`} caseId={caseId} initialDocType={docType} />
         </Suspense>
       ) : (
         <p className="text-sm text-muted-foreground">Pick a case to start.</p>
@@ -57,12 +60,12 @@ function UploadPage() {
   );
 }
 
-function CaseUploads({ caseId }: { caseId: string }) {
+function CaseUploads({ caseId, initialDocType }: { caseId: string; initialDocType?: string | undefined }) {
   const { data } = useSuspenseQuery(caseQuery(caseId));
   const { user, isAdmin } = useAuth();
   const qc = useQueryClient();
   const analyze = useServerFn(analyzeDocument);
-  const [docType, setDocType] = useState("insurance_card");
+  const [docType, setDocType] = useState(initialDocType ?? "insurance_card");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [lastResult, setLastResult] = useState<Awaited<ReturnType<typeof analyzeDocument>> | null>(null);
@@ -166,7 +169,7 @@ function CaseUploads({ caseId }: { caseId: string }) {
               <Label>Document type</Label>
               <Select value={docType} onValueChange={setDocType}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{DOC_TYPES.map((d) => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}</SelectContent>
+                <SelectContent>{DOC_TYPES.map((d) => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}{initialDocType && !DOC_TYPES.some((d) => d.value === initialDocType) && <SelectItem value={initialDocType}>{docTypeLabel(initialDocType)}</SelectItem>}</SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
