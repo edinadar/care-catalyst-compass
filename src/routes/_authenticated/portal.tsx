@@ -191,6 +191,7 @@ function Portal() {
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">{n + 1}</span>
                   <div>
                     <p className="text-sm font-medium">{i.label}</p>
+                    {i.guidance && <p className="mt-0.5 text-xs text-muted-foreground">{i.guidance}</p>}
                     <p className="text-xs text-muted-foreground">Asked for by {i.sources.join(", ")}</p>
                   </div>
                 </li>

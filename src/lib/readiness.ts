@@ -22,6 +22,7 @@ export interface ChecklistItemLike {
   doc_type: string;
   label: string;
   required: boolean;
+  guidance?: string | null;
 }
 export interface ValidationLike {
   doc_type: string;
@@ -88,8 +89,16 @@ export function mergeChecklists<T extends ChecklistItemLike & { checklist_entity
       const cur = map.get(i.doc_type);
       if (cur) {
         cur.required ||= i.required;
+        if (!cur.guidance && i.guidance) cur.guidance = i.guidance;
         if (!cur.sources.includes(l.entity_name)) cur.sources.push(l.entity_name);
-      } else map.set(i.doc_type, { doc_type: i.doc_type, label: i.label, required: i.required, sources: [l.entity_name] });
+      } else
+        map.set(i.doc_type, {
+          doc_type: i.doc_type,
+          label: i.label,
+          required: i.required,
+          guidance: i.guidance ?? null,
+          sources: [l.entity_name],
+        });
     }
   }
   return [...map.values()];
