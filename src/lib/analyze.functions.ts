@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { applySampleAcceptance, isMarkedSample, sampleAcceptanceEnabled, sampleDocumentResult, type DocumentAnalysis } from "./sample-documents";
 import { z } from "zod";
+import { approvedIdListText } from "./readiness";
 
 export const analyzeDocument = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -23,6 +24,10 @@ export const analyzeDocument = createServerFn({ method: "POST" })
     const guidance = (lists ?? [])
       .flatMap((l) => (l.checklist_items ?? []).filter((i) => i.doc_type === doc.doc_type).map((i) => `${l.entity_name}: ${i.label} — ${i.guidance ?? ""}`))
       .join("; ");
+    const approvedIdRule =
+      doc.doc_type === "id_proof"
+        ? `Approved photo IDs: ${approvedIdListText()}. If the ID shown is not one of these and the checklist guidance above does not name another accepted ID, set status needs_attention and explain in plain words that this ID is not on the accepted list. An approved ID that is expired, unreadable, or whose name differs from the policy is also needs_attention.`
+        : "";
 
     const { data: file, error: dlErr } = await supabase.storage.from("case-documents").download(doc.storage_path);
     if (dlErr || !file) throw new Error("Could not read the file");
@@ -39,12 +44,12 @@ export const analyzeDocument = createServerFn({ method: "POST" })
         analysis = sampleDocumentResult(doc.doc_type);
       } else {
         const result = await analyzeDocumentWithAI({
-        base64,
-        mime: doc.mime_type,
-        fileName: doc.file_name ?? "document",
-        expectedDocType: doc.doc_type,
-        caseContext: `Patient ${c.patient_name}; hospital ${c.hospital}; insurer ${c.insurer}; TPA ${c.tpa ?? "none"}; policy ${c.policy_number ?? "unknown"}; admission ${c.admission_date ?? "unknown"}; procedure ${c.procedure_name ?? "unknown"}; estimate ₹${c.estimated_cost ?? "unknown"}`,
-        checklistGuidance: guidance || "No specific guidance",
+          base64,
+          mime: doc.mime_type,
+          fileName: doc.file_name ?? "document",
+          expectedDocType: doc.doc_type,
+          caseContext: `Patient ${c.patient_name}; hospital ${c.hospital}; insurer ${c.insurer}; TPA ${c.tpa ?? "none"}; policy ${c.policy_number ?? "unknown"}; admission ${c.admission_date ?? "unknown"}; procedure ${c.procedure_name ?? "unknown"}; estimate ₹${c.estimated_cost ?? "unknown"}`,
+          checklistGuidance: [guidance, approvedIdRule].filter(Boolean).join("; ") || "No specific guidance",
         });
         sampleAccepted = testingSamples && isMarkedSample(doc.file_name ?? "", result.is_sample);
         analysis = applySampleAcceptance(result, testingSamples, sampleAccepted);

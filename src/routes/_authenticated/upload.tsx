@@ -14,7 +14,7 @@ import { DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
 import { supabase } from "@/integrations/supabase/client";
 import { analyzeDocument } from "@/lib/analyze.functions";
 import { caseQuery, casesQuery } from "@/lib/queries";
-import { ACCEPTED_MIME, DOC_TYPES, docTypeLabel } from "@/lib/readiness";
+import { ACCEPTED_MIME, DOC_TYPES, approvedIdListText, docTypeLabel } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/upload")({
@@ -139,6 +139,9 @@ function CaseUploads({ caseId }: { caseId: string }) {
               {busy === "upload" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />} Upload & check
             </Button>
           </div>
+          {docType === "id_proof" && (
+            <p className="mt-3 text-xs text-muted-foreground">Accepted photo IDs: {approvedIdListText()}.</p>
+          )}
           {import.meta.env.DEV && (
             <div className="mt-4 flex items-center gap-3 border-t pt-4">
               <Switch id="testing-samples" checked={acceptTestingSamples} onCheckedChange={setAcceptTestingSamples} disabled={!!busy} />

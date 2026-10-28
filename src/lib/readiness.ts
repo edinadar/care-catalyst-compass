@@ -94,3 +94,38 @@ export function mergeChecklists<T extends ChecklistItemLike & { checklist_entity
   }
   return [...map.values()];
 }
+
+/** Photo ID documents accepted in a pre-authorisation file. */
+export const APPROVED_ID_TYPES = [
+  "Aadhaar card",
+  "PAN card",
+  "Passport",
+  "Voter ID card",
+  "Federation of Veridia identity card",
+];
+
+/** Compare ID names ignoring case, punctuation, spacing and id / identity wording. */
+function normalizeIdName(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/\bid\b/g, "identity");
+}
+
+/** True when the ID name is on the approved list. */
+export function isApprovedIdType(name: string): boolean {
+  const wanted = normalizeIdName(name);
+  return !!wanted && APPROVED_ID_TYPES.some((id) => normalizeIdName(id) === wanted);
+}
+
+/** Which approved ID a piece of free text (e.g. an AI summary) names, or null. */
+export function matchApprovedIdType(text: string): string | null {
+  const hay = normalizeIdName(text);
+  return APPROVED_ID_TYPES.find((id) => hay.includes(normalizeIdName(id))) ?? null;
+}
+
+/** The approved photo IDs as one sentence, for the UI and the AI check. */
+export function approvedIdListText(): string {
+  return APPROVED_ID_TYPES.join(", ");
+}
