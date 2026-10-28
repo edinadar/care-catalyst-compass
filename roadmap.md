@@ -1,5 +1,5 @@
 # ClaimRight AI roadmap
-- [ ] Testing-only acceptance of explicitly marked sample documents with a sample note
+- [x] Testing-only acceptance of explicitly marked sample documents with a sample note
 - [x] Cloud: auth, roles, cases, documents, checklists, validations, action items, reviewer notes, activity
 - [x] Private document storage + permissions
 - [x] Pages: Patient Dashboard, Create Case, Document Upload, Readiness Checker, Reviewer Dashboard
