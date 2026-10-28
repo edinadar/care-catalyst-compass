@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## ClaimRight AI architecture
+- Generated action items have document provenance and are replaced atomically through replace_document_actions; replacement clears them and deletion cascades. The shared case query shows only latest outstanding, deduplicated actions for current non-present documents. Why: repeated checks must not accumulate obsolete tasks or discard another document's needed actions.
 - All uploaded documents use the same AI readiness checks; sample metadata never overrides status or confidence, and results record AI provenance. Why: sample labels must not bypass or fail normal document checks, and readiness is not authenticity verification.
 - Access control lives in database RLS (cases/documents/etc. via can_view_case/can_edit_case, roles in user_roles + has_role); UI queries never filter by role. Why: backend must enforce permissions.
 - Demo rows use is_demo=true: readable by every signed-in user, editable only by admins. Why: shared fictional sample case.

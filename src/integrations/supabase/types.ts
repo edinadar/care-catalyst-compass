@@ -19,6 +19,7 @@ export type Database = {
           case_id: string
           created_at: string
           detail: string | null
+          document_id: string | null
           done: boolean
           id: string
           priority: string
@@ -28,6 +29,7 @@ export type Database = {
           case_id: string
           created_at?: string
           detail?: string | null
+          document_id?: string | null
           done?: boolean
           id?: string
           priority?: string
@@ -37,6 +39,7 @@ export type Database = {
           case_id?: string
           created_at?: string
           detail?: string | null
+          document_id?: string | null
           done?: boolean
           id?: string
           priority?: string
@@ -48,6 +51,13 @@ export type Database = {
             columns: ["case_id"]
             isOneToOne: false
             referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "action_items_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
             referencedColumns: ["id"]
           },
         ]
@@ -544,6 +554,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      replace_document_actions: {
+        Args: { _actions: Json; _document_id: string; _storage_path: string }
+        Returns: undefined
       }
     }
     Enums: {

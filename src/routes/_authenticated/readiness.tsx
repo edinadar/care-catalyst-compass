@@ -169,7 +169,7 @@ function Readiness({ caseId }: { caseId: string }) {
       <Card className="p-5 shadow-card">
         <h3 className="font-semibold">Your action checklist</h3>
         <ul className="mt-3 space-y-3">
-          {data.actions.length === 0 && <li className="text-sm text-muted-foreground">No actions yet.</li>}
+          {data.actions.length === 0 && <li className="text-sm text-muted-foreground">No outstanding actions.</li>}
           {data.actions.map((a) => (
             <li key={a.id} className="flex items-start gap-3">
               <Checkbox checked={a.done} disabled={c.is_demo} onCheckedChange={(v) => toggle(a.id, !!v)} className="mt-0.5" />
