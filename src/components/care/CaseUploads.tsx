@@ -155,8 +155,13 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
       {lastResult && (
         <Card className="p-5 shadow-card">
           <div className="flex flex-wrap items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /><h3 className="font-semibold">AI result</h3><StatusBadge status={lastResult.status} /></div>
-          <p className="mt-2 text-sm">{lastResult.summary}</p>
-          {lastResult.issues.map((i, n) => <p key={n} className="mt-2 text-sm"><b>{i.issue}:</b> {i.explanation}</p>)}
+          <ResultPoints text={lastResult.summary} className="mt-2 text-sm" />
+          {lastResult.issues.map((i, n) => (
+            <div key={n} className="mt-2">
+              <p className="text-sm font-semibold">{i.issue}</p>
+              <ResultPoints text={i.explanation} className="text-sm" />
+            </div>
+          ))}
           {lastResult.status === "unclear" && <p className="mt-2 text-sm text-unclear">This has been routed to a human reviewer.</p>}
         </Card>
       )}
