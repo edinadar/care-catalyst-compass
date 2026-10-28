@@ -43,6 +43,13 @@
       "when": 1793119231190,
       "tag": "0005_owner_write_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793203023502,
+      "tag": "0006_document_action_provenance",
+      "breakpoints": true
     }
   ]
 }
