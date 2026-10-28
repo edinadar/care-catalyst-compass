@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { currentActionItems } from "./action-checklist";
 
 export const coverageQuery = queryOptions({
   queryKey: ["coverage"],
@@ -32,11 +33,12 @@ export const caseQuery = (id: string) =>
         supabase.from("reviewer_notes").select("*").eq("case_id", id).order("created_at", { ascending: false }),
       ]);
       if (c.error) throw c.error;
+      if (actions.error) throw actions.error;
       return {
         case: c.data,
         documents: docs.data ?? [],
         validations: vr.data ?? [],
-        actions: actions.data ?? [],
+        actions: currentActionItems(actions.data ?? [], docs.data ?? []),
         notes: notes.data ?? [],
       };
     },

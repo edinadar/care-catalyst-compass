@@ -72,9 +72,13 @@ export const analyzeDocument = createServerFn({ method: "POST" })
       })),
     );
     if (validationError) throw new Error("Could not save the readiness result. Please try again.");
-    if (analysis.actions.length) {
-      await supabase.from("action_items").insert(analysis.actions.map((a) => ({ case_id: c.id, ...a })));
-    }
+    // Replace the previous batch even when there are no actions; the database serializes writes.
+    const { error: actionError } = await supabase.rpc("replace_document_actions", {
+      _document_id: doc.id,
+      _storage_path: doc.storage_path,
+      _actions: status === "present" ? [] : analysis.actions,
+    });
+    if (actionError) throw new Error("Could not update the action checklist. Please re-check the latest file.");
     if (status === "unclear") await supabase.from("cases").update({ needs_human_review: true }).eq("id", c.id);
     await supabase.from("activity_log").insert({
       case_id: c.id,
