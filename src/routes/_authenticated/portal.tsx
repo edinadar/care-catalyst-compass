@@ -53,7 +53,7 @@ const schema = z
   .refine((v) => !v.discharge_date || v.discharge_date >= v.admission_date, { message: "Discharge must be on or after admission", path: ["discharge_date"] });
 
 type Form = z.input<typeof schema>;
-const blank: Form = { patient_name: "", hospital: "Max Healthcare", insurer: "", tpa: "", policy_number: "", admission_date: "", discharge_date: "", procedure_name: "", estimated_cost: "" };
+const blank: Form = { patient_name: "", hospital: "", insurer: "", tpa: "", policy_number: "", admission_date: "", discharge_date: "", procedure_name: "", estimated_cost: "" };
 
 function Portal() {
   const { user } = useAuth();
