@@ -21,6 +21,8 @@ export const Route = createFileRoute("/_authenticated/reviewer")({
       { name: "description", content: "Review assigned pre-authorisation cases and update review status." },
       { property: "og:title", content: "Claims reviewer — ClaimRight AI" },
       { property: "og:description", content: "Review assigned cases." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(casesQuery),

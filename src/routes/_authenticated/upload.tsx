@@ -7,6 +7,7 @@ import { FileUp, Loader2, Sparkles } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CasePicker } from "@/components/care/CasePicker";
 import { DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
@@ -24,6 +25,8 @@ export const Route = createFileRoute("/_authenticated/upload")({
       { name: "description", content: "Upload PDF, JPG or PNG documents for an AI readiness check." },
       { property: "og:title", content: "Upload documents — ClaimRight AI" },
       { property: "og:description", content: "Upload documents for an AI readiness check." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(casesQuery),
@@ -60,6 +63,7 @@ function CaseUploads({ caseId }: { caseId: string }) {
   const [docType, setDocType] = useState("insurance_card");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [acceptTestingSamples, setAcceptTestingSamples] = useState(import.meta.env.DEV);
   const [lastResult, setLastResult] = useState<Awaited<ReturnType<typeof analyzeDocument>> | null>(null);
 
   if (!data.case) return <p className="text-sm text-muted-foreground">You don't have access to this case.</p>;
@@ -68,9 +72,9 @@ function CaseUploads({ caseId }: { caseId: string }) {
   async function runAnalysis(id: string) {
     setBusy(id);
     try {
-      const r = await analyze({ data: { documentId: id } });
+      const r = await analyze({ data: { documentId: id, acceptTestingSamples } });
       setLastResult(r);
-      toast.success("AI check complete");
+      toast.success(r.sampleAccepted ? "Sample accepted for testing" : "AI check complete");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "AI check failed");
     } finally {
@@ -135,12 +139,18 @@ function CaseUploads({ caseId }: { caseId: string }) {
               {busy === "upload" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />} Upload & check
             </Button>
           </div>
+          {import.meta.env.DEV && (
+            <div className="mt-4 flex items-center gap-3 border-t pt-4">
+              <Switch id="testing-samples" checked={acceptTestingSamples} onCheckedChange={setAcceptTestingSamples} disabled={!!busy} />
+              <Label htmlFor="testing-samples">Testing phase: accept marked sample documents</Label>
+            </div>
+          )}
         </Card>
       )}
 
       {lastResult && (
         <Card className="p-5 shadow-card">
-          <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /><h3 className="font-semibold">AI result</h3><StatusBadge status={lastResult.status} /></div>
+          <div className="flex flex-wrap items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /><h3 className="font-semibold">{lastResult.sampleAccepted ? "Sample result" : "AI result"}</h3><StatusBadge status={lastResult.status} /></div>
           <p className="mt-2 text-sm">{lastResult.summary}</p>
           {lastResult.issues.map((i, n) => <p key={n} className="mt-2 text-sm"><b>{i.issue}:</b> {i.explanation}</p>)}
           {lastResult.status === "unclear" && <p className="mt-2 text-sm text-unclear">This has been routed to a human reviewer.</p>}
@@ -163,7 +173,7 @@ function CaseUploads({ caseId }: { caseId: string }) {
                 <StatusBadge status={d.status} />
                 {d.storage_path && (
                   <>
-                    <Button size="sm" variant="ghost" onClick={() => view(d.storage_path!)}>View</Button>
+                    <Button size="sm" variant="ghost" onClick={() => { if (d.storage_path) void view(d.storage_path); }}>View</Button>
                     {!isDemo && (
                       <Button size="sm" variant="outline" disabled={!!busy} onClick={() => runAnalysis(d.id)}>
                         {busy === d.id ? <Loader2 className="h-4 w-4 animate-spin" /> : "Re-check"}

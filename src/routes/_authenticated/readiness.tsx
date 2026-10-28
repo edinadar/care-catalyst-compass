@@ -24,6 +24,8 @@ export const Route = createFileRoute("/_authenticated/readiness")({
       { name: "description", content: "See which pre-authorisation documents are present, missing, need attention or are unclear." },
       { property: "og:title", content: "Readiness checker — ClaimRight AI" },
       { property: "og:description", content: "Check document readiness for cashless pre-authorisation." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(casesQuery), context.queryClient.ensureQueryData(checklistsQuery)]),

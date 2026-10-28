@@ -22,6 +22,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { name: "description", content: "Manage users, roles, checklists and case assignments." },
       { property: "og:title", content: "Admin — ClaimRight AI" },
       { property: "og:description", content: "ClaimRight AI administration." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AdminPage,
