@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { documentCheckStatus, type DocumentAnalysis } from "./document-analysis";
+import { documentCheckStatus, toResultPoints, type DocumentAnalysis } from "./document-analysis";
 
 const sample: DocumentAnalysis = {
   is_sample: true, detected_doc_type: "id_proof", status: "needs_attention", confidence: 0.9,

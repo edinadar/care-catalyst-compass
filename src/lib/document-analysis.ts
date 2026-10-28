@@ -13,3 +13,44 @@ export interface DocumentAnalysis {
 export function documentCheckStatus(analysis: DocumentAnalysis): DocStatus {
   return analysis.confidence < 0.5 && analysis.status !== "missing" ? "unclear" : analysis.status;
 }
+
+const ABBREVIATIONS = new Set([
+  "no", "nos", "vs", "etc", "eg", "ie", "dr", "mr", "mrs", "ms", "prof", "inc", "ltd", "co",
+  "jr", "sr", "approx", "fig", "ref", "st", "rd", "min", "max", "dept", "univ",
+  ..."abcdefghijklmnopqrstuvwxyz".split(""),
+]);
+
+const TERMINATORS = new Set([".", "!", "?", ";"]);
+
+function splitSentences(line: string): string[] {
+  const points: string[] = [];
+  let start = 0;
+  for (let i = 0; i < line.length; i++) {
+    if (!TERMINATORS.has(line[i])) continue;
+    const rest = line.slice(i + 1);
+    if (!/^\s/.test(rest)) continue;
+    const next = rest.trimStart()[0];
+    if (!next) continue;
+    const before = line.slice(start, i + 1).trim();
+    const word = (before.match(/([A-Za-z.]+)\.?$/)?.[1] ?? "").replace(/\.$/, "").toLowerCase();
+    if (ABBREVIATIONS.has(word)) continue;
+    // A semicolon always reads as a new point; a full stop only when the next point starts a new sentence.
+    if (line[i] !== ";" && !/[A-Z("'“[(]/.test(next)) continue;
+    points.push(before);
+    start = i + 1;
+  }
+  const tail = line.slice(start).trim();
+  if (tail) points.push(tail);
+  return points;
+}
+
+/** Break a document check message into short bullet points: one per sentence, semicolon clause or existing line. */
+export function toResultPoints(text: string | null | undefined): string[] {
+  const clean = (text ?? "").replace(/\r/g, "").trim();
+  if (!clean) return [];
+  return clean
+    .split(/\n+/)
+    .flatMap((line) => splitSentences(line.replace(/^\s*(?:[-*•]\s*)+/, "")))
+    .map((point) => point.trim())
+    .filter(Boolean);
+}
