@@ -60,7 +60,7 @@ function UploadPage() {
   );
 }
 
-function CaseUploads({ caseId, initialDocType }: { caseId: string; initialDocType?: string }) {
+function CaseUploads({ caseId, initialDocType }: { caseId: string; initialDocType?: string | undefined }) {
   const { data } = useSuspenseQuery(caseQuery(caseId));
   const { user, isAdmin } = useAuth();
   const qc = useQueryClient();
