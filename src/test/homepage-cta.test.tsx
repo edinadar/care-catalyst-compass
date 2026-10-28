@@ -31,12 +31,17 @@ describe("Homepage calls to action", () => {
     expect(screen.queryByText("Open dashboard")).not.toBeInTheDocument();
   });
 
-  it("offers only Open dashboard once signed in", () => {
+  it("offers Create New Case before Open dashboard once signed in", () => {
     auth.user = { email: "ed7nasi@gmail.com" };
     auth.loading = false;
     render(<Index />);
 
-    expect(screen.getByRole("link", { name: "Open dashboard" })).toBeInTheDocument();
+    const create = screen.getByRole("link", { name: "Create New Case" });
+    const dashboard = screen.getByRole("link", { name: "Open dashboard" });
+    expect(create).toHaveAttribute("href", "/portal");
+    expect(dashboard).toHaveAttribute("href", "/dashboard");
+    const links = screen.getAllByRole("link").map((a) => a.textContent);
+    expect(links.indexOf("Create New Case")).toBeLessThan(links.indexOf("Open dashboard"));
     expect(screen.queryByText("Create an account")).not.toBeInTheDocument();
   });
 
