@@ -1,5 +1,5 @@
 # ClaimRight AI roadmap
-- [ ] Limit each document type to five saved files per case, preserve Re-upload replacement, and verify the boundary
+- [x] Limit each document type to five saved files per case; verified fifth allowed, sixth blocked, and Re-upload available at capacity
 - [x] Keep only latest needed action points; verified two current tasks on the signed-in case and 21 passing tests
 - [x] Re-upload replaces the selected saved document and runs normal checks; verified replacement without duplicates
 - [x] Rename saved-document labels and verify Re-upload in the Readiness dialog
