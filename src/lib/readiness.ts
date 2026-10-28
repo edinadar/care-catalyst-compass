@@ -101,7 +101,7 @@ export const APPROVED_ID_TYPES = [
   "PAN card",
   "Passport",
   "Voter ID card",
-  "Federation of Veridia identity card",
+  "BRT Nation Photo ID card",
 ];
 
 /** Compare ID names ignoring case, punctuation, spacing and id / identity wording. */
