@@ -192,7 +192,6 @@ function Portal() {
                   <div>
                     <p className="text-sm font-medium">{i.label}</p>
                     {i.guidance && <p className="mt-0.5 text-xs text-muted-foreground">{i.guidance}</p>}
-                    <p className="text-xs text-muted-foreground">Asked for by {i.sources.join(", ")}</p>
                   </div>
                 </li>
               ))}
