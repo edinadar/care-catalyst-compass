@@ -12,8 +12,9 @@ describe("re-upload replacement", () => {
       updateDocument: async (id) => {
         calls.push(`update:${id}`);
         const index = documents.findIndex((document) => document.id === id);
-        if (index < 0) throw new Error("Document not found");
-        documents[index] = { ...documents[index], storage_path: "case/latest.pdf" };
+        const existing = documents[index];
+        if (!existing) throw new Error("Document not found");
+        documents[index] = { ...existing, storage_path: "case/latest.pdf" };
       },
       removeNewFile: vi.fn(),
       removeChecks: async (id) => { calls.push(`checks:${id}`); },
@@ -21,7 +22,7 @@ describe("re-upload replacement", () => {
     });
     expect(documents).toHaveLength(2);
     expect(documents[0]).toEqual({ ...target, storage_path: "case/latest.pdf" });
-    expect(documents[1].storage_path).toBe("case/id.png");
+    expect(documents[1]?.storage_path).toBe("case/id.png");
     expect(result.documentId).toBe("saved-document");
     expect(calls).toEqual(["upload", "update:saved-document", "checks:saved-document", "remove:case/old.pdf"]);
   });
@@ -38,7 +39,7 @@ describe("re-upload replacement", () => {
   });
 
   it("removes only the new file if replacing the saved row is denied", async () => {
-    const removeNewFile = vi.fn();
+    const removeNewFile = vi.fn(async () => undefined);
     const removeChecks = vi.fn();
     const removeOldFile = vi.fn();
     await expect(replaceUploadedDocument(target, {
