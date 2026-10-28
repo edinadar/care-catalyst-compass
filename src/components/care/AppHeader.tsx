@@ -16,7 +16,6 @@ export function AppHeader() {
   const links = [
     { to: "/portal", label: "My Portal" },
     { to: "/dashboard", label: "Dashboard" },
-    { to: "/upload", label: "Upload" },
     { to: "/readiness", label: "Readiness" },
     ...(isReviewer || isAdmin ? [{ to: "/reviewer", label: "Reviewer" }] : []),
     ...(isAdmin ? [{ to: "/admin", label: "Admin" }] : []),
