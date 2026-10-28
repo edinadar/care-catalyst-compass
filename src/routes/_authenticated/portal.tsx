@@ -20,9 +20,9 @@ import { displayName, useAuth } from "@/lib/auth";
 export const Route = createFileRoute("/_authenticated/portal")({
   head: () => ({
     meta: [
-      { title: "Patient portal — ClaimRight AI" },
+      { title: "Claims Hub — ClaimRight AI" },
       { name: "description", content: "Enter your insurance details and admission dates to get your document checklist." },
-      { property: "og:title", content: "Patient portal — ClaimRight AI" },
+      { property: "og:title", content: "Claims Hub — ClaimRight AI" },
       { property: "og:description", content: "Your personalised cashless pre-authorisation checklist." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -111,7 +111,7 @@ function Portal() {
       toast.error(res.error.message);
       return;
     }
-    await supabase.from("activity_log").insert({ case_id: res.data.id, actor_id: user.id, kind: "case", message: editing === "new" ? `Patient portal: case created for ${v.patient_name}` : "Patient portal: details updated" });
+    await supabase.from("activity_log").insert({ case_id: res.data.id, actor_id: user.id, kind: "case", message: editing === "new" ? `Claims Hub: case created for ${v.patient_name}` : "Claims Hub: details updated" });
     qc.invalidateQueries();
     toast.success("Saved — your checklist is ready");
     navigate({ to: "/readiness", search: { caseId: res.data.id } });
@@ -120,7 +120,7 @@ function Portal() {
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
       <div className="rounded-2xl bg-hero p-6 text-primary-foreground shadow-card">
-        <p className="text-sm font-semibold opacity-90">Patient portal</p>
+        <p className="text-sm font-semibold opacity-90">Claims Hub</p>
         <h1 className="mt-1 text-2xl font-bold md:text-3xl">Namaste{greeting ? `, ${greeting}` : ""}. Let's get your documents ready.</h1>
         <p className="mt-2 max-w-2xl text-sm opacity-90">Enter your insurance details and admission dates. Your document checklist fills in automatically from your insurer.</p>
       </div>

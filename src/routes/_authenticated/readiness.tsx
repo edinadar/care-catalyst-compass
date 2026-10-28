@@ -134,7 +134,7 @@ function Readiness({ caseId }: { caseId: string }) {
             <Button variant="ghost" onClick={() => setUploadType("insurance_card")}><FileUp className="h-4 w-4" />Upload documents</Button>
           </div>
         )}
-        {!supported && <p role="alert" className="mt-3 text-sm text-danger">{UNSUPPORTED_COVERAGE} Existing case details are retained. <Link to="/portal" className="underline">Update your selection in My Portal.</Link></p>}
+        {!supported && <p role="alert" className="mt-3 text-sm text-danger">{UNSUPPORTED_COVERAGE} Existing case details are retained. <Link to="/portal" className="underline">Update your selection in Claims Hub.</Link></p>}
       </Card>
 
       <Card className="p-5 shadow-card">
