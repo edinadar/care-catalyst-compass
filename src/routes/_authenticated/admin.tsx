@@ -112,7 +112,7 @@ function Assign() {
 function Checklists() {
   const { data } = useSuspenseQuery(checklistsQuery);
   const qc = useQueryClient();
-  const [newList, setNewList] = useState({ entity_name: "", scope_type: "hospital", source: "" });
+  const [newList, setNewList] = useState({ entity_name: "", scope_type: "insurer", source: "" });
   const [newItem, setNewItem] = useState<Record<string, { doc_type: string; label: string }>>({});
   const refresh = () => qc.invalidateQueries({ queryKey: ["checklists"] });
 
@@ -127,7 +127,7 @@ function Checklists() {
       is_demo: false,
     });
     if (error) { toast.error(error.message); return; }
-    setNewList({ entity_name: "", scope_type: "hospital", source: "" });
+    setNewList({ entity_name: "", scope_type: "insurer", source: "" });
     refresh();
   }
   async function addItem(listId: string) {
@@ -150,9 +150,9 @@ function Checklists() {
         <Input placeholder="Hospital / insurer / TPA name" value={newList.entity_name} onChange={(e) => setNewList({ ...newList, entity_name: e.target.value })} />
         <Select value={newList.scope_type} onValueChange={(v) => setNewList({ ...newList, scope_type: v })}>
           <SelectTrigger><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value="hospital">Hospital</SelectItem><SelectItem value="insurer">Insurer</SelectItem><SelectItem value="tpa">TPA</SelectItem></SelectContent>
+          <SelectContent><SelectItem value="insurer">Insurer</SelectItem></SelectContent>
         </Select>
-        <Input placeholder="Source (e.g. hospital insurance desk handout)" value={newList.source} onChange={(e) => setNewList({ ...newList, source: e.target.value })} />
+        <Input placeholder="Source (e.g. insurer document checklist)" value={newList.source} onChange={(e) => setNewList({ ...newList, source: e.target.value })} />
         <Button onClick={addList}>Add checklist</Button>
       </Card>
       {data.map((l) => (

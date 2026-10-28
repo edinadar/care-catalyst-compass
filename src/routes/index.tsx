@@ -36,7 +36,7 @@ export function Index() {
           <h1 className="text-4xl font-bold leading-tight md:text-5xl">Walk into admission with every document ready.</h1>
           <p className="mt-4 max-w-lg text-lg text-muted-foreground">
             ClaimRight AI checks your insurance card, ID, pre-auth form, prescriptions, reports and cost estimate against
-            your hospital and insurer's checklist.
+            your insurer's checklist.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             {loading ? (

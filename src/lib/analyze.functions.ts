@@ -19,7 +19,7 @@ export const analyzeDocument = createServerFn({ method: "POST" })
     const { data: lists } = await supabase
       .from("checklists")
       .select("entity_name, checklist_items(doc_type,label,guidance)")
-      .in("entity_name", [c.hospital, c.insurer, c.tpa ?? ""]);
+      .eq("scope_type", "insurer").eq("entity_name", c.insurer);
     const guidance = (lists ?? [])
       .flatMap((l) => (l.checklist_items ?? []).filter((i) => i.doc_type === doc.doc_type).map((i) => `${l.entity_name}: ${i.label} — ${i.guidance ?? ""}`))
       .join("; ");
