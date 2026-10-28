@@ -14,7 +14,7 @@ export function AppHeader() {
   const [open, setOpen] = useState(false);
 
   const links = [
-    { to: "/portal", label: "My Portal" },
+    { to: "/portal", label: "Claims Hub" },
     { to: "/dashboard", label: "Dashboard" },
     { to: "/readiness", label: "Readiness" },
     ...(isReviewer || isAdmin ? [{ to: "/reviewer", label: "Reviewer" }] : []),
