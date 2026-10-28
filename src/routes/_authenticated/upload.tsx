@@ -217,7 +217,7 @@ function CaseUploads({ caseId }: { caseId: string }) {
           {data.documents.length === 0 && <li className="py-3 text-sm text-muted-foreground">No documents yet.</li>}
           {data.documents.map((d) => (
             <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-              <div className="flex min-w-0 flex-1 items-start gap-3">
+              <div className="flex w-full min-w-0 items-start gap-3 sm:w-auto sm:flex-1">
                 {canManage && d.storage_path && <Checkbox className="mt-0.5" aria-label={`Select ${d.file_name ?? docTypeLabel(d.doc_type)}`} disabled={!!busy} checked={selected.has(d.id)} onCheckedChange={(checked) => setSelected((previous) => { const next = new Set(previous); if (checked === true) next.add(d.id); else next.delete(d.id); return next; })} />}
                 <div className="min-w-0">
                 <div className="text-sm font-medium">{docTypeLabel(d.doc_type)}</div>
