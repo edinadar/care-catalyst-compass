@@ -18,4 +18,4 @@
 - [x] Estimated cost (₹) field in the portal's Admission section
 - [x] Remove the Create Case page (cases are created from My Portal)
 - [x] Homepage: Open dashboard shown only when signed in, Create an account only when signed out
-- [x] Approved photo ID list for the Photo ID document type, including the Federation of Veridia identity card
+- [x] Approved photo ID list for the Photo ID document type, including the BRT Nation Photo ID card
