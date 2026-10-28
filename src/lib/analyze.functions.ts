@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { applySampleAcceptance, isMarkedSample, sampleAcceptanceEnabled, sampleDocumentResult, type DocumentAnalysis } from "./sample-documents";
 import { z } from "zod";
+import { approvedIdListText } from "./readiness";
 
 export const analyzeDocument = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

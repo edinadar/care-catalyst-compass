@@ -13,7 +13,7 @@ import { CaseStatusBadge, DemoBadge, Disclaimer, StatusBadge } from "@/component
 import { supabase } from "@/integrations/supabase/client";
 import { caseQuery, casesQuery, checklistsQuery, coverageQuery } from "@/lib/queries";
 import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
-import { docTypeLabel, evaluateChecklist, needsHumanReview, nextCaseStatus, readinessScore, type DocStatus } from "@/lib/readiness";
+import { approvedIdListText, docTypeLabel, evaluateChecklist, needsHumanReview, nextCaseStatus, readinessScore, type DocStatus } from "@/lib/readiness";
 import { displayName, useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/readiness")({

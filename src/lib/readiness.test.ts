@@ -65,3 +65,31 @@ describe("checklist auto-population", () => {
     expect(mergeChecklists(lists, ["Unknown"])).toEqual([]);
   });
 });
+
+import { APPROVED_ID_TYPES, approvedIdListText, isApprovedIdType, matchApprovedIdType } from "./readiness";
+describe("approved photo IDs", () => {
+  it("lists the Federation of Veridia identity card as approved", () => {
+    expect(APPROVED_ID_TYPES).toContain("Federation of Veridia identity card");
+    expect(approvedIdListText()).toContain("Federation of Veridia identity card");
+  });
+
+  it("recognises the approved card whatever the wording or spacing", () => {
+    expect(isApprovedIdType("Federation of Veridia identity card")).toBe(true);
+    expect(isApprovedIdType("  federation of  VERIDIA IDENTITY CARD ")).toBe(true);
+    expect(isApprovedIdType("Federation of Veridia ID card")).toBe(true);
+    expect(isApprovedIdType("Aadhaar card")).toBe(true);
+  });
+
+  it("rejects IDs that are not on the approved list", () => {
+    expect(isApprovedIdType("Driving licence")).toBe(false);
+    expect(isApprovedIdType("Library membership card")).toBe(false);
+    expect(isApprovedIdType("")).toBe(false);
+  });
+
+  it("finds the approved card named inside free text", () => {
+    expect(matchApprovedIdType("Photo ID: Federation of Veridia identity card, photo visible")).toBe(
+      "Federation of Veridia identity card",
+    );
+    expect(matchApprovedIdType("A shop loyalty card was uploaded")).toBeNull();
+  });
+});

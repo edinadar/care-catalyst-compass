@@ -14,7 +14,7 @@ import { DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
 import { supabase } from "@/integrations/supabase/client";
 import { analyzeDocument } from "@/lib/analyze.functions";
 import { caseQuery, casesQuery } from "@/lib/queries";
-import { ACCEPTED_MIME, DOC_TYPES, docTypeLabel } from "@/lib/readiness";
+import { ACCEPTED_MIME, DOC_TYPES, approvedIdListText, docTypeLabel } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/upload")({
