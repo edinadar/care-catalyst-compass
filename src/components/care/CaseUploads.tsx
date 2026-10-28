@@ -17,6 +17,7 @@ import { caseQuery } from "@/lib/queries";
 import { ACCEPTED_MIME, DOC_TYPES, approvedIdListText, docTypeLabel } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
 import { deleteUploadedDocuments } from "@/lib/document-deletion";
+import { replaceUploadedDocument, type ReplacementTarget } from "@/lib/document-replacement";
 
 export function CaseUploads({ caseId, initialDocType }: { caseId: string; initialDocType?: string | undefined }) {
   const { data } = useSuspenseQuery(caseQuery(caseId));
@@ -30,7 +31,7 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
   const reuploadInput = useRef<HTMLInputElement>(null);
-  const reuploadType = useRef<string>("insurance_card");
+  const reuploadTarget = useRef<ReplacementTarget | null>(null);
 
   if (!data.case) return <p className="text-sm text-muted-foreground">You don't have access to this case.</p>;
   const isDemo = data.case.is_demo;
@@ -85,29 +86,63 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
     }
   }
 
-  async function upload(uploadFile = file, uploadType = docType) {
+  async function upload(uploadFile = file, uploadType = docType, replacement?: ReplacementTarget) {
     if (!uploadFile || !user || busy) return;
+    if (replacement && !canManage) return;
     if (!ACCEPTED_MIME.includes(uploadFile.type)) { toast.error("Only PDF, JPG or PNG files are supported."); return; }
     if (uploadFile.size > 10 * 1024 * 1024) { toast.error("File is larger than 10 MB."); return; }
     setBusy("upload");
+    setLastResult(null);
     const path = `${caseId}/${crypto.randomUUID()}-${uploadFile.name.replace(/[^\w.-]/g, "_")}`;
-    const up = await supabase.storage.from("case-documents").upload(path, uploadFile, { contentType: uploadFile.type });
-    if (up.error) {
+    const fields = { doc_type: uploadType, file_name: uploadFile.name, storage_path: path, mime_type: uploadFile.type, size_bytes: uploadFile.size, uploaded_by: user.id };
+    const uploadFileToStorage = async () => {
+      const { error } = await supabase.storage.from("case-documents").upload(path, uploadFile, { contentType: uploadFile.type });
+      if (error) throw error;
+    };
+    const removeFile = async (filePath: string) => {
+      const { error } = await supabase.storage.from("case-documents").remove([filePath]);
+      if (error) throw error;
+    };
+    try {
+      let documentId: string;
+      if (replacement) {
+        const result = await replaceUploadedDocument(replacement, {
+          uploadFile: uploadFileToStorage,
+          updateDocument: async (id) => {
+            const { error } = await supabase.from("documents")
+              .update({ ...fields, status: "unclear", ai_summary: null, created_at: new Date().toISOString() })
+              .eq("case_id", caseId).eq("id", id).eq("storage_path", replacement.storage_path ?? "")
+              .select("id").single();
+            if (error) throw error;
+          },
+          removeNewFile: () => removeFile(path),
+          removeChecks: async (id) => {
+            const { error } = await supabase.from("validation_results").delete().eq("case_id", caseId).eq("document_id", id);
+            if (error) throw new Error("Document replaced, but previous check results could not be cleared. Please try Re-check.");
+          },
+          removeOldFile: removeFile,
+        });
+        documentId = result.documentId;
+        if (!result.oldFileRemoved) toast.warning("Document replaced, but the old stored file could not be removed.");
+        toast.success("Document replaced");
+      } else {
+        await uploadFileToStorage();
+        const { data: doc, error } = await supabase.from("documents").insert({ case_id: caseId, ...fields }).select("id").single();
+        if (error) {
+          await removeFile(path).catch(() => undefined);
+          throw error;
+        }
+        documentId = doc.id;
+      }
+      await supabase.from("activity_log").insert({ case_id: caseId, actor_id: user.id, kind: "upload", message: `${replacement ? "Replaced" : "Uploaded"} ${docTypeLabel(uploadType)}: ${uploadFile.name}` });
+      if (!replacement) setFile(null);
+      await runAnalysis(documentId);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not save the document. Please try again.");
+    } finally {
       setBusy(null);
-      { toast.error(up.error.message); return; }
+      await qc.invalidateQueries();
     }
-    const { data: doc, error } = await supabase
-      .from("documents")
-      .insert({ case_id: caseId, doc_type: uploadType, file_name: uploadFile.name, storage_path: path, mime_type: uploadFile.type, size_bytes: uploadFile.size, uploaded_by: user.id })
-      .select()
-      .single();
-    if (error) {
-      setBusy(null);
-      { toast.error(error.message); return; }
-    }
-    await supabase.from("activity_log").insert({ case_id: caseId, actor_id: user.id, kind: "upload", message: `Uploaded ${docTypeLabel(uploadType)}: ${uploadFile.name}` });
-    setFile(null);
-    await runAnalysis(doc.id);
   }
 
   async function view(path: string) {
@@ -120,8 +155,10 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
     <>
       <input ref={reuploadInput} type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden" aria-label="Re-upload document file" onChange={(event) => {
         const replacement = event.target.files?.[0];
+        const target = reuploadTarget.current;
+        reuploadTarget.current = null;
         event.target.value = "";
-        if (replacement) void upload(replacement, reuploadType.current);
+        if (replacement && target) void upload(replacement, target.doc_type, target);
       }} />
       {isDemo ? (
         <Card className="border-dashed p-4 text-sm">
@@ -196,7 +233,7 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
                     {!isDemo && (
                       <>
                       {canManage && <Button size="sm" variant="outline" disabled={!!busy} aria-label={`Re-upload ${d.file_name ?? docTypeLabel(d.doc_type)}`} onClick={() => {
-                        reuploadType.current = d.doc_type;
+                        reuploadTarget.current = { id: d.id, doc_type: d.doc_type, storage_path: d.storage_path };
                         reuploadInput.current?.click();
                       }}><FileUp className="h-4 w-4" />Re-upload</Button>}
                       <Button size="sm" variant="outline" disabled={!!busy} onClick={() => runAnalysis(d.id)}>
