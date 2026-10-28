@@ -26,7 +26,8 @@ function splitSentences(line: string): string[] {
   const points: string[] = [];
   let start = 0;
   for (let i = 0; i < line.length; i++) {
-    if (!TERMINATORS.has(line[i])) continue;
+    const char = line[i] ?? "";
+    if (!TERMINATORS.has(char)) continue;
     const rest = line.slice(i + 1);
     if (!/^\s/.test(rest)) continue;
     const next = rest.trimStart()[0];
@@ -35,7 +36,7 @@ function splitSentences(line: string): string[] {
     const word = (before.match(/([A-Za-z.]+)\.?$/)?.[1] ?? "").replace(/\.$/, "").toLowerCase();
     if (ABBREVIATIONS.has(word)) continue;
     // A semicolon always reads as a new point; a full stop only when the next point starts a new sentence.
-    if (line[i] !== ";" && !/[A-Z("'“[(]/.test(next)) continue;
+    if (char !== ";" && !/[A-Z("'“[(]/.test(next)) continue;
     points.push(before);
     start = i + 1;
   }
