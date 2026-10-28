@@ -205,7 +205,7 @@ function Portal() {
             ))}
           </div>
           {form.admission_date && <p className="mt-3 text-xs text-muted-foreground">Tip: hospitals usually need pre-authorisation papers a few days before {form.admission_date}. Check with your hospital desk.</p>}
-          <Button asChild variant="link" className="px-0"><Link to="/upload">Already have documents? Upload them →</Link></Button>
+          <Button asChild variant="link" className="px-0"><Link to="/readiness">Already have documents? Upload them on the Readiness page →</Link></Button>
         </Card>
       </div>
       <Disclaimer />

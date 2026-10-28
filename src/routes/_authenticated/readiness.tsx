@@ -9,6 +9,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { CasePicker } from "@/components/care/CasePicker";
+import { CaseUploads } from "@/components/care/CaseUploads";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CaseStatusBadge, DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
 import { supabase } from "@/integrations/supabase/client";
 import { caseQuery, casesQuery, checklistsQuery, coverageQuery } from "@/lib/queries";
@@ -60,6 +62,7 @@ function Readiness({ caseId }: { caseId: string }) {
   const qc = useQueryClient();
   const [note, setNote] = useState("");
   const [savingNote, setSavingNote] = useState(false);
+  const [uploadType, setUploadType] = useState<string | null>(null);
   const c = data.case;
   if (!c) return <p className="text-sm text-muted-foreground">You don't have access to this case.</p>;
 
@@ -127,7 +130,7 @@ function Readiness({ caseId }: { caseId: string }) {
           <div className="mt-4 flex flex-wrap gap-2">
             <Button onClick={save} disabled={!supported}>Save readiness</Button>
             <Button variant="outline" onClick={requestReview} disabled={!supported}>Ask a person to review</Button>
-            <Button asChild variant="ghost"><Link to="/upload" search={{ caseId }}>Upload more</Link></Button>
+            <Button variant="ghost" onClick={() => setUploadType("insurance_card")}><FileUp className="h-4 w-4" />Upload documents</Button>
           </div>
         )}
         {!supported && <p role="alert" className="mt-3 text-sm text-danger">{UNSUPPORTED_COVERAGE} Existing case details are retained. <Link to="/portal" className="underline">Update your selection in My Portal.</Link></p>}
@@ -144,9 +147,7 @@ function Readiness({ caseId }: { caseId: string }) {
                   <span className="min-w-0 flex-1 text-sm font-medium">{r.label}</span>
                   <div className="flex shrink-0 items-center gap-2">
                     <StatusBadge status={r.status as DocStatus} />
-                    <Button asChild size="sm" variant="outline">
-                      <Link to="/upload" search={{ caseId, docType: r.doc_type }} aria-label={`Upload ${r.label}`}><FileUp className="h-4 w-4" />Upload</Link>
-                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => setUploadType(r.doc_type)} aria-label={`Upload ${r.label}`}><FileUp className="h-4 w-4" />Upload</Button>
                   </div>
                 </div>
                 {v?.explanation && <p className="mt-1 text-sm text-muted-foreground">{v.issue ? <b className="text-foreground">{v.issue}. </b> : null}{v.explanation}</p>}
@@ -205,6 +206,22 @@ function Readiness({ caseId }: { caseId: string }) {
           ))}
         </ul>
       </Card>
+
+      <Dialog open={uploadType !== null} onOpenChange={(o) => { if (!o) setUploadType(null); }}>
+        <DialogContent className="max-h-[90vh] max-w-[calc(100%-2rem)] overflow-y-auto sm:max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Upload documents</DialogTitle>
+            <DialogDescription>PDF, JPG or PNG up to 10 MB. Files are private to the case.</DialogDescription>
+          </DialogHeader>
+          {uploadType && (
+            <div className="space-y-4">
+              <Suspense fallback={<Loader2 className="h-5 w-5 animate-spin" />}>
+                <CaseUploads key={`${caseId}:${uploadType}`} caseId={caseId} initialDocType={uploadType} />
+              </Suspense>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

@@ -246,7 +246,7 @@ function Dashboard() {
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
                       <Button asChild size="sm" variant="outline"><Link to="/readiness" search={{ caseId: c.id }}>Check</Link></Button>
-                      <Button asChild size="sm" variant="ghost"><Link to="/upload" search={{ caseId: c.id }}>Upload</Link></Button>
+                      <Button asChild size="sm" variant="ghost"><Link to="/readiness" search={{ caseId: c.id }}>Upload</Link></Button>
                     </div>
                   </TableCell>
                 </TableRow>
