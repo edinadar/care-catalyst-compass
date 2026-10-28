@@ -12,6 +12,7 @@ import { CasePicker } from "@/components/care/CasePicker";
 import { CaseUploads } from "@/components/care/CaseUploads";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CaseStatusBadge, DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
+import { ResultPoints } from "@/components/care/ResultPoints";
 import { supabase } from "@/integrations/supabase/client";
 import { caseQuery, casesQuery, checklistsQuery, coverageQuery } from "@/lib/queries";
 import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
