@@ -1,6 +1,6 @@
 # ClaimRight AI roadmap
 - [x] Select uploaded documents and confirm deletion; verify files and linked checks are removed
-- [ ] Replace sample auto-acceptance with normal document checks and verify a marked upload
+- [x] Replace sample auto-acceptance with normal document checks and verify a marked upload
 - [x] Cloud: auth, roles, cases, documents, checklists, validations, action items, reviewer notes, activity
 - [x] Private document storage + permissions
 - [x] Pages: Patient Dashboard, Create Case, Document Upload, Readiness Checker, Reviewer Dashboard
