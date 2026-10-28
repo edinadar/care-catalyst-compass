@@ -97,7 +97,7 @@ function CaseUploads({ caseId }: { caseId: string }) {
           if (removed.length !== ids.length) throw new Error("Some documents could not be deleted. Please refresh and try again.");
         },
       });
-      if (user) await supabase.from("activity_log").insert({ case_id: caseId, actor_id: user.id, kind: "deletion", message: `Deleted documents: ${selectedDocuments.map((d) => d.file_name).join(", ")}` });
+      if (user) await supabase.from("activity_log").insert({ case_id: caseId, actor_id: user.id, kind: "upload", message: `Deleted documents: ${selectedDocuments.map((d) => d.file_name).join(", ")}` });
       setSelected(new Set());
       setLastResult(null);
       setConfirmOpen(false);
