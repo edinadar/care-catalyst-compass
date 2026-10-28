@@ -191,7 +191,7 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
               {busy === "upload" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />} Upload & check
             </Button>
           </div>
-          {uploadLimitReached && <p className="mt-3 text-sm text-attention">Maximum 5 files saved for this document type. Re-upload an existing file or delete one to add another.</p>}
+          {uploadLimitReached && <p className="mt-3 text-sm text-warning">Maximum 5 files saved for this document type. Re-upload an existing file or delete one to add another.</p>}
           {docType === "id_proof" && (
             <p className="mt-3 text-xs text-muted-foreground">Accepted photo IDs: {approvedIdListText()}.</p>
           )}
