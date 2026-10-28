@@ -51,6 +51,7 @@ describe("Homepage calls to action", () => {
     render(<Index />);
 
     expect(screen.queryByText("Open dashboard")).not.toBeInTheDocument();
+    expect(screen.queryByText("Create New Case")).not.toBeInTheDocument();
     expect(screen.queryByText("Create an account")).not.toBeInTheDocument();
   });
 });
