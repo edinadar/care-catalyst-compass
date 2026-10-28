@@ -83,7 +83,7 @@ function Dashboard() {
   const perCase = useMemo(
     () =>
       filtered.map((c) => {
-        const items = checklists.filter((l) => [c.hospital, c.insurer, c.tpa].includes(l.entity_name)).flatMap((l) => l.checklist_items);
+        const items = checklists.filter((l) => l.scope_type === "insurer" && l.entity_name === c.insurer).flatMap((l) => l.checklist_items);
         const uniqueItems = [...new Map(items.map((i) => [i.doc_type, i])).values()];
         return { c, rows: evaluateChecklist(uniqueItems, validations.filter((v) => v.case_id === c.id) as never) };
       }),

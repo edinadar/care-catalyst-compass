@@ -39,7 +39,7 @@ function ReadinessPage() {
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-6">
       <div>
         <h1 className="text-2xl font-bold">Readiness checker</h1>
-        <p className="text-sm text-muted-foreground">Compares your documents against the hospital, insurer and TPA checklists.</p>
+        <p className="text-sm text-muted-foreground">Compares your documents against your insurer's checklist.</p>
       </div>
       <CasePicker value={caseId} onChange={(id) => navigate({ search: { caseId: id } })} />
       {caseId ? (
@@ -63,7 +63,7 @@ function Readiness({ caseId }: { caseId: string }) {
   const c = data.case;
   if (!c) return <p className="text-sm text-muted-foreground">You don't have access to this case.</p>;
 
-  const relevant = lists.filter((l) => [c.hospital, c.insurer, c.tpa].includes(l.entity_name));
+  const relevant = lists.filter((l) => l.scope_type === "insurer" && l.entity_name === c.insurer);
   const items = [...new Map(relevant.flatMap((l) => l.checklist_items).map((i) => [i.doc_type, i])).values()];
   const rows = evaluateChecklist(items, data.validations as never);
   const score = readinessScore(rows);
@@ -154,7 +154,7 @@ function Readiness({ caseId }: { caseId: string }) {
         </ul>
         <div className="mt-4 space-y-1 border-t pt-3">
           {relevant.map((l) => <p key={l.id} className="text-[11px] text-muted-foreground"><b>{l.name}</b> — {l.source} · dated {l.source_date}</p>)}
-          {relevant.length === 0 && <p className="text-xs text-muted-foreground">No checklist matches this hospital or insurer yet. An admin can add one.</p>}
+          {relevant.length === 0 && <p className="text-xs text-muted-foreground">No checklist matches this insurer yet. An admin can add one.</p>}
         </div>
       </Card>
 

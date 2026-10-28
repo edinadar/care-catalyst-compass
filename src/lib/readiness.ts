@@ -75,7 +75,7 @@ export const CASE_STATUS_LABEL: Record<string, string> = {
 
 export const ACCEPTED_MIME = ["application/pdf", "image/jpeg", "image/png"];
 
-/** Combine hospital, insurer and TPA checklists for a case; one row per document type, required if any list requires it. */
+/** Combine insurer checklists for a case; one row per document type, required if any list requires it. */
 export function mergeChecklists<T extends ChecklistItemLike & { checklist_entity?: string }>(
   lists: { entity_name: string; checklist_items: T[] }[],
   entities: (string | null | undefined)[],

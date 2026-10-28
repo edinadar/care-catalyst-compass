@@ -70,8 +70,8 @@ function Portal() {
   const [busy, setBusy] = useState(false);
 
   const byType = (t: string) => [...new Set(lists.filter((l) => l.scope_type === t).map((l) => l.entity_name))];
-  const checklist = useMemo(() => mergeChecklists(lists, [form.hospital, form.insurer, form.tpa]).filter((i) => i.required), [lists, form.hospital, form.insurer, form.tpa]);
-  const usedLists = lists.filter((l) => [form.hospital, form.insurer, form.tpa].map((x) => x.toLowerCase()).includes(l.entity_name.toLowerCase()));
+  const checklist = useMemo(() => mergeChecklists(lists.filter((l) => l.scope_type === "insurer"), [form.insurer]).filter((i) => i.required), [lists, form.insurer]);
+  const usedLists = lists.filter((l) => l.scope_type === "insurer" && l.entity_name.toLowerCase() === form.insurer.toLowerCase());
 
   function pick(id: string) {
     setEditing(id);
@@ -122,7 +122,7 @@ function Portal() {
       <div className="rounded-2xl bg-hero p-6 text-primary-foreground shadow-card">
         <p className="text-sm font-semibold opacity-90">Patient portal</p>
         <h1 className="mt-1 text-2xl font-bold md:text-3xl">Namaste{greeting ? `, ${greeting}` : ""}. Let's get your documents ready.</h1>
-        <p className="mt-2 max-w-2xl text-sm opacity-90">Enter your insurance details and admission dates. Your document checklist fills in automatically from your hospital, insurer and TPA.</p>
+        <p className="mt-2 max-w-2xl text-sm opacity-90">Enter your insurance details and admission dates. Your document checklist fills in automatically from your insurer.</p>
       </div>
 
       {mine.length > 0 && (
@@ -183,7 +183,7 @@ function Portal() {
         <Card id="portal-checklist" className="h-fit scroll-mt-20 p-6 shadow-card">
           <h2 className="flex items-center gap-2 font-semibold"><ListChecks className="h-4 w-4 text-primary" /> Your document checklist</h2>
           {checklist.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">We don't have a checklist for this hospital or insurer yet. Ask the hospital insurance desk for their list.</p>
+            <p className="mt-3 text-sm text-muted-foreground">We don't have a checklist for this insurer yet. Ask your insurer for their list.</p>
           ) : (
             <ol className="mt-3 space-y-2">
               {checklist.map((i, n) => (
