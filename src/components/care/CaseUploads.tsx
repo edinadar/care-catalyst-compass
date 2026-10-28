@@ -186,7 +186,7 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
                 <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2"><span className="text-sm font-medium">{docTypeLabel(d.doc_type)}</span><StatusBadge status={d.status} /></div>
                 <div className="truncate text-xs text-muted-foreground">{d.file_name}{!d.storage_path && " (demo — no file stored)"}</div>
-                {d.ai_summary && <div className="mt-1 text-xs">{d.ai_summary}</div>}
+                <ResultPoints text={d.ai_summary} className="mt-1 text-xs" />
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
