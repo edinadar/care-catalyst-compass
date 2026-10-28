@@ -1,5 +1,5 @@
 # ClaimRight AI roadmap
-- [ ] Re-upload replaces the selected saved document and runs normal checks; verify replacement without duplicates
+- [x] Re-upload replaces the selected saved document and runs normal checks; verified replacement without duplicates
 - [x] Rename saved-document labels and verify Re-upload in the Readiness dialog
 - [x] Select uploaded documents and confirm deletion; verify files and linked checks are removed
 - [x] Replace sample auto-acceptance with normal document checks and verify a marked upload
