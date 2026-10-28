@@ -1,4 +1,5 @@
 # ClaimRight AI roadmap
+- [x] Rename saved-document labels and verify Re-upload in the Readiness dialog
 - [x] Select uploaded documents and confirm deletion; verify files and linked checks are removed
 - [x] Replace sample auto-acceptance with normal document checks and verify a marked upload
 - [x] Cloud: auth, roles, cases, documents, checklists, validations, action items, reviewer notes, activity
