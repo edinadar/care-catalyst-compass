@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/lib/auth";
 import { AppHeader } from "@/components/care/AppHeader";
+import { AppFooter } from "@/components/care/AppFooter";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -117,8 +118,13 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <AppHeader />
-        <Outlet />
+        <div className="flex min-h-dvh flex-col">
+          <AppHeader />
+          <div className="flex-1">
+            <Outlet />
+          </div>
+          <AppFooter />
+        </div>
         <Toaster richColors />
       </AuthProvider>
     </QueryClientProvider>
