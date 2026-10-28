@@ -1,6 +1,6 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { FileUp, Loader2, Sparkles, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -28,6 +28,8 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
   const [lastResult, setLastResult] = useState<Awaited<ReturnType<typeof analyzeDocument>> | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const reuploadInput = useRef<HTMLInputElement>(null);
+  const reuploadType = useRef<string>("insurance_card");
 
   if (!data.case) return <p className="text-sm text-muted-foreground">You don't have access to this case.</p>;
   const isDemo = data.case.is_demo;
@@ -82,27 +84,27 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
     }
   }
 
-  async function upload() {
-    if (!file || !user) return;
-    if (!ACCEPTED_MIME.includes(file.type)) { toast.error("Only PDF, JPG or PNG files are supported."); return; }
-    if (file.size > 10 * 1024 * 1024) { toast.error("File is larger than 10 MB."); return; }
+  async function upload(uploadFile = file, uploadType = docType) {
+    if (!uploadFile || !user || busy) return;
+    if (!ACCEPTED_MIME.includes(uploadFile.type)) { toast.error("Only PDF, JPG or PNG files are supported."); return; }
+    if (uploadFile.size > 10 * 1024 * 1024) { toast.error("File is larger than 10 MB."); return; }
     setBusy("upload");
-    const path = `${caseId}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "_")}`;
-    const up = await supabase.storage.from("case-documents").upload(path, file, { contentType: file.type });
+    const path = `${caseId}/${crypto.randomUUID()}-${uploadFile.name.replace(/[^\w.-]/g, "_")}`;
+    const up = await supabase.storage.from("case-documents").upload(path, uploadFile, { contentType: uploadFile.type });
     if (up.error) {
       setBusy(null);
       { toast.error(up.error.message); return; }
     }
     const { data: doc, error } = await supabase
       .from("documents")
-      .insert({ case_id: caseId, doc_type: docType, file_name: file.name, storage_path: path, mime_type: file.type, size_bytes: file.size, uploaded_by: user.id })
+      .insert({ case_id: caseId, doc_type: uploadType, file_name: uploadFile.name, storage_path: path, mime_type: uploadFile.type, size_bytes: uploadFile.size, uploaded_by: user.id })
       .select()
       .single();
     if (error) {
       setBusy(null);
       { toast.error(error.message); return; }
     }
-    await supabase.from("activity_log").insert({ case_id: caseId, actor_id: user.id, kind: "upload", message: `Uploaded ${docTypeLabel(docType)}: ${file.name}` });
+    await supabase.from("activity_log").insert({ case_id: caseId, actor_id: user.id, kind: "upload", message: `Uploaded ${docTypeLabel(uploadType)}: ${uploadFile.name}` });
     setFile(null);
     await runAnalysis(doc.id);
   }
@@ -115,6 +117,11 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
 
   return (
     <>
+      <input ref={reuploadInput} type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden" aria-label="Re-upload document file" onChange={(event) => {
+        const replacement = event.target.files?.[0];
+        event.target.value = "";
+        if (replacement) void upload(replacement, reuploadType.current);
+      }} />
       {isDemo ? (
         <Card className="border-dashed p-4 text-sm">
           <DemoBadge /> <span className="ml-2">The demo case is read-only. Create your own case to upload real files.</span>
@@ -134,7 +141,7 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
               <input id="file" type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                 className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-primary-soft file:px-3 file:py-2 file:text-primary" />
             </div>
-            <Button onClick={upload} disabled={!file || !!busy}>
+            <Button onClick={() => void upload()} disabled={!file || !!busy}>
               {busy === "upload" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />} Upload & check
             </Button>
           </div>
@@ -155,13 +162,13 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
 
       <Card className="p-5 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-semibold">Documents on this case</h3>
+          <h3 className="font-semibold">Saved Documents</h3>
           {selectedDocuments.length > 0 && <Button variant="destructive" size="sm" disabled={!!busy} onClick={() => setConfirmOpen(true)}><Trash2 className="h-4 w-4" />Delete selected ({selectedDocuments.length})</Button>}
         </div>
         {uploads.length > 0 && (
           <label className="mt-4 flex items-center gap-2 text-sm">
-            <Checkbox aria-label="Select all uploaded documents" disabled={!!busy} checked={allSelected ? true : selectedDocuments.length > 0 ? "indeterminate" : false} onCheckedChange={(checked) => setSelected(checked === true ? new Set(uploads.map((d) => d.id)) : new Set())} />
-            Select all uploaded documents
+            <Checkbox aria-label="Select to delete all" disabled={!!busy} checked={allSelected ? true : selectedDocuments.length > 0 ? "indeterminate" : false} onCheckedChange={(checked) => setSelected(checked === true ? new Set(uploads.map((d) => d.id)) : new Set())} />
+            Select to delete all
           </label>
         )}
         <ul className="mt-3 divide-y">
@@ -171,20 +178,25 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
               <div className="flex w-full min-w-0 items-start gap-3 sm:w-auto sm:flex-1">
                 {canManage && d.storage_path && <Checkbox className="mt-0.5" aria-label={`Select ${d.file_name ?? docTypeLabel(d.doc_type)}`} disabled={!!busy} checked={selected.has(d.id)} onCheckedChange={(checked) => setSelected((previous) => { const next = new Set(previous); if (checked === true) next.add(d.id); else next.delete(d.id); return next; })} />}
                 <div className="min-w-0">
-                <div className="text-sm font-medium">{docTypeLabel(d.doc_type)}</div>
+                <div className="flex flex-wrap items-center gap-2"><span className="text-sm font-medium">{docTypeLabel(d.doc_type)}</span><StatusBadge status={d.status} /></div>
                 <div className="truncate text-xs text-muted-foreground">{d.file_name}{!d.storage_path && " (demo — no file stored)"}</div>
                 {d.ai_summary && <div className="mt-1 text-xs">{d.ai_summary}</div>}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <StatusBadge status={d.status} />
+              <div className="flex flex-wrap items-center gap-2">
                 {d.storage_path && (
                   <>
                     <Button size="sm" variant="ghost" onClick={() => { if (d.storage_path) void view(d.storage_path); }}>View</Button>
                     {!isDemo && (
+                      <>
+                      {canManage && <Button size="sm" variant="outline" disabled={!!busy} aria-label={`Re-upload ${d.file_name ?? docTypeLabel(d.doc_type)}`} onClick={() => {
+                        reuploadType.current = d.doc_type;
+                        reuploadInput.current?.click();
+                      }}><FileUp className="h-4 w-4" />Re-upload</Button>}
                       <Button size="sm" variant="outline" disabled={!!busy} onClick={() => runAnalysis(d.id)}>
                         {busy === d.id ? <Loader2 className="h-4 w-4 animate-spin" /> : "Re-check"}
                       </Button>
+                      </>
                     )}
                   </>
                 )}
