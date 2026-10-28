@@ -10,6 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DemoBadge, StatusBadge } from "@/components/care/badges";
+import { ResultPoints } from "@/components/care/ResultPoints";
 import { supabase } from "@/integrations/supabase/client";
 import { analyzeDocument } from "@/lib/analyze.functions";
 import { caseQuery } from "@/lib/queries";
