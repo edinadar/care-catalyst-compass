@@ -14,7 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { casesQuery, checklistsQuery, coverageQuery } from "@/lib/queries";
 import { CoverageFields } from "@/components/care/CoverageFields";
 import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
-import { mergeChecklists } from "@/lib/readiness";
+import { isOptionalDocType, mergeChecklists } from "@/lib/readiness";
 import { displayName, useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/portal")({

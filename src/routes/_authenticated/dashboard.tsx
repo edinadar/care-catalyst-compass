@@ -90,9 +90,11 @@ function Dashboard() {
     [filtered, checklists, validations],
   );
 
-  const docsPending = perCase.reduce((n, p) => n + p.rows.filter((r) => r.status !== "present").length, 0);
+  // Missing optional documents never hold a case back.
+  const notReady = (r: { status: string; optional?: boolean }) => r.status !== "present" && !(r.optional && r.status === "missing");
+  const docsPending = perCase.reduce((n, p) => n + p.rows.filter(notReady).length, 0);
   const problemTypes = Object.entries(
-    perCase.flatMap((p) => p.rows).filter((r) => r.status !== "present")
+    perCase.flatMap((p) => p.rows).filter(notReady)
       .reduce<Record<string, number>>((counts, row) => ({ ...counts, [row.doc_type]: (counts[row.doc_type] ?? 0) + 1 }), {}),
   ).sort((a, b) => b[1] - a[1]);
   const cards = [
