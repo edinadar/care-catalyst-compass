@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "@/lib/auth";
 import { AppHeader } from "@/components/care/AppHeader";
 import { AppFooter } from "@/components/care/AppFooter";
+import { AssistantChat } from "@/components/care/AssistantChat";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -125,6 +126,7 @@ function RootComponent() {
           </div>
           <AppFooter />
         </div>
+        <AssistantChat />
         <Toaster richColors />
       </AuthProvider>
     </QueryClientProvider>
