@@ -147,14 +147,18 @@ function Readiness({ caseId }: { caseId: string }) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="min-w-0 flex-1 text-sm font-medium">{r.label}</span>
                   <div className="flex shrink-0 items-center gap-2">
-                    <StatusBadge status={r.status as DocStatus} />
+                    {r.optional && r.status === "missing" ? (
+                      <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">Optional</span>
+                    ) : (
+                      <StatusBadge status={r.status as DocStatus} />
+                    )}
                     <Button size="sm" variant="outline" onClick={() => setUploadType(r.doc_type)} aria-label={`Upload ${r.label}`}><FileUp className="h-4 w-4" />Upload</Button>
                   </div>
                 </div>
                 {v?.issue && <p className="mt-1 text-sm font-semibold text-foreground">{v.issue}</p>}
                 <ResultPoints text={v?.explanation} className="mt-1 text-sm text-muted-foreground" />
                 {v && <p className="mt-1 text-[11px] text-muted-foreground">Checked by {v.source === "ai" ? "AI" : v.source === "demo" ? "demo simulation" : v.source}{v.confidence != null ? ` · confidence ${Math.round(Number(v.confidence) * 100)}%` : ""}</p>}
-                {!v && <p className="mt-1 text-sm text-muted-foreground">Upload your {docTypeLabel(r.doc_type).toLowerCase()} to check it.</p>}
+                {!v && <p className="mt-1 text-sm text-muted-foreground">{r.optional ? `Optional — upload your ${docTypeLabel(r.doc_type).toLowerCase()} if you have it.` : `Upload your ${docTypeLabel(r.doc_type).toLowerCase()} to check it.`}</p>}
                 {r.doc_type === "id_proof" && <p className="mt-1 text-[11px] text-muted-foreground">Accepted photo IDs: {approvedIdListText()}.</p>}
               </li>
             );
