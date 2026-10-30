@@ -15,7 +15,7 @@ import { casesQuery, checklistsQuery, coverageQuery } from "@/lib/queries";
 import { CoverageFields } from "@/components/care/CoverageFields";
 import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
 import { isOptionalDocType, mergeChecklists } from "@/lib/readiness";
-import { displayName, useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/portal")({
   head: () => ({
@@ -57,7 +57,6 @@ const blank: Form = { patient_name: "", hospital: "", insurer: "", tpa: "", poli
 
 function Portal() {
   const { user } = useAuth();
-  const greeting = displayName(user).split(" ")[0];
   const { data: cases } = useSuspenseQuery(casesQuery);
   const { data: lists } = useSuspenseQuery(checklistsQuery);
   const { data: coverage } = useSuspenseQuery(coverageQuery);
@@ -121,7 +120,7 @@ function Portal() {
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
       <div className="rounded-2xl bg-hero p-6 text-primary-foreground shadow-card">
-        <h1 className="text-2xl font-bold md:text-3xl">Namaste{greeting ? `, ${greeting}` : ""}. Let's get your documents ready.</h1>
+        <h1 className="text-2xl font-bold md:text-3xl">Let's get your documents ready.</h1>
         <p className="mt-2 max-w-2xl text-sm opacity-90">Enter your insurance details and admission dates. Your document checklist fills in automatically from your insurer.</p>
       </div>
 
