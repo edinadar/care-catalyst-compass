@@ -148,7 +148,7 @@ export function AppHeader() {
                     </DropdownMenuItem>
                   ))}
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="destructive" onClick={signOut}>
+                  <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={signOut}>
                     <LogOut className="h-4 w-4" /> Sign out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
