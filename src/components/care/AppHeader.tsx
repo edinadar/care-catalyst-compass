@@ -50,8 +50,8 @@ export function AppHeader() {
 
   const links = [
     { to: "/portal", label: "Claims Hub" },
-    { to: "/dashboard", label: "Dashboard" },
     { to: "/readiness", label: "Readiness" },
+    { to: "/dashboard", label: "Dashboard" },
     ...(isReviewer || isAdmin ? [{ to: "/reviewer", label: "Reviewer" }] : []),
     ...(isAdmin ? [{ to: "/admin", label: "Admin" }] : []),
   ] as const;
