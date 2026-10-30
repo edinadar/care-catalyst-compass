@@ -93,6 +93,7 @@ export function AppHeader() {
           </nav>
         )}
         <div className="ml-auto flex items-center gap-2">
+          {user && <p className="hidden text-sm font-medium text-muted-foreground sm:block">Welcome, {name.split(" ")[0]}.</p>}
           {user ? (
             <>
               <DropdownMenu>
