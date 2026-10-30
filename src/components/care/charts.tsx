@@ -53,7 +53,7 @@ export function ReadinessCategoryChart({ statuses }: { statuses: DocStatus[] }) 
             <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
             <Tooltip />
             <Bar dataKey="value" radius={[6, 6, 0, 0]}>
-              {data.map((d) => <Cell key={d.key} fill={DOC_COLOR[d.key]} />)}
+              {data.map((d) => <Cell key={d.key} fill={`color-mix(in oklab, ${DOC_COLOR[d.key]} 55%, var(--background))`} stroke={DOC_COLOR[d.key]} strokeWidth={1} />)}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
