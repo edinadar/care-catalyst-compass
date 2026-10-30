@@ -14,7 +14,7 @@ import { ResultPoints } from "@/components/care/ResultPoints";
 import { supabase } from "@/integrations/supabase/client";
 import { analyzeDocument } from "@/lib/analyze.functions";
 import { caseQuery } from "@/lib/queries";
-import { ACCEPTED_MIME, DOC_TYPES, approvedIdListText, docTypeLabel } from "@/lib/readiness";
+import { ACCEPTED_MIME, DOC_TYPES, approvedIdListText, docTypeLabel, isOptionalDocType } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
 import { deleteUploadedDocuments } from "@/lib/document-deletion";
 import { replaceUploadedDocument, type ReplacementTarget } from "@/lib/document-replacement";
@@ -178,7 +178,7 @@ export function CaseUploads({ caseId, initialDocType }: { caseId: string; initia
               <Label>Document type</Label>
               <Select value={docType} onValueChange={setDocType}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{DOC_TYPES.map((d) => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}{initialDocType && !DOC_TYPES.some((d) => d.value === initialDocType) && <SelectItem value={initialDocType}>{docTypeLabel(initialDocType)}</SelectItem>}</SelectContent>
+                <SelectContent>{DOC_TYPES.map((d) => <SelectItem key={d.value} value={d.value}>{d.label}{isOptionalDocType(d.value) && " (optional)"}</SelectItem>)}{initialDocType && !DOC_TYPES.some((d) => d.value === initialDocType) && <SelectItem value={initialDocType}>{docTypeLabel(initialDocType)}</SelectItem>}</SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">{typeFileCount} / {MAX_FILES_PER_DOCUMENT_TYPE} files saved</p>
             </div>
