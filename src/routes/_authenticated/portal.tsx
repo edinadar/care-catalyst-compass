@@ -64,8 +64,8 @@ function Portal() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const mine = cases.filter((c) => (c.patient_user_id === user?.id && !c.is_demo) || c.is_demo);
-  const isDemoSelected = !!mine.find((c) => c.id === editing)?.is_demo;
   const [editing, setEditing] = useState<string>("new");
+  const isDemoSelected = !!mine.find((c) => c.id === editing)?.is_demo;
   const [form, setForm] = useState<Form>(blank);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
