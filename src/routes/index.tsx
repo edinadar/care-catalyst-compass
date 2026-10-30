@@ -3,7 +3,7 @@ import { CheckCircle2, FileSearch, ListChecks, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Disclaimer } from "@/components/care/badges";
 import hero from "@/assets/hero.jpg";
-import { displayName, useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -38,7 +38,6 @@ export function Index() {
             ClaimRight AI checks your insurance card, ID, pre-auth form, prescriptions, reports and cost estimate against
             your insurer's checklist.
           </p>
-          {user && <p className="text-lg font-medium">Welcome, {displayName(user).split(" ")[0]}.</p>}
           <div className="mt-8 flex flex-wrap gap-3">
             {loading ? (
               <div className="h-11 w-48 animate-pulse rounded-md bg-secondary" aria-hidden="true" />
