@@ -14,7 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { casesQuery, checklistsQuery, coverageQuery } from "@/lib/queries";
 import { CoverageFields } from "@/components/care/CoverageFields";
 import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
-import { mergeChecklists } from "@/lib/readiness";
+import { isOptionalDocType, mergeChecklists } from "@/lib/readiness";
 import { displayName, useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/portal")({
@@ -70,7 +70,7 @@ function Portal() {
   const [busy, setBusy] = useState(false);
 
   const byType = (t: string) => [...new Set(lists.filter((l) => l.scope_type === t).map((l) => l.entity_name))];
-  const checklist = useMemo(() => mergeChecklists(lists.filter((l) => l.scope_type === "insurer"), [form.insurer]).filter((i) => i.required), [lists, form.insurer]);
+  const checklist = useMemo(() => mergeChecklists(lists.filter((l) => l.scope_type === "insurer"), [form.insurer]).filter((i) => i.required || isOptionalDocType(i.doc_type)), [lists, form.insurer]);
   const usedLists = lists.filter((l) => l.scope_type === "insurer" && l.entity_name.toLowerCase() === form.insurer.toLowerCase());
 
   function pick(id: string) {
@@ -190,7 +190,7 @@ function Portal() {
                 <li key={i.doc_type} className="flex gap-3 rounded-lg border bg-background p-3">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">{n + 1}</span>
                   <div>
-                    <p className="text-sm font-medium">{i.label}</p>
+                    <p className="text-sm font-medium">{i.label} {isOptionalDocType(i.doc_type) && <span className="ml-1 text-[10px] font-semibold uppercase text-muted-foreground">Optional</span>}</p>
                     {i.guidance && <p className="mt-0.5 text-xs text-muted-foreground">{i.guidance}</p>}
                   </div>
                 </li>
