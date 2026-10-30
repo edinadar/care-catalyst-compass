@@ -63,7 +63,8 @@ function Portal() {
   const { data: coverage } = useSuspenseQuery(coverageQuery);
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const mine = cases.filter((c) => c.patient_user_id === user?.id && !c.is_demo);
+  const mine = cases.filter((c) => (c.patient_user_id === user?.id && !c.is_demo) || c.is_demo);
+  const isDemoSelected = !!mine.find((c) => c.id === editing)?.is_demo;
   const [editing, setEditing] = useState<string>("new");
   const [form, setForm] = useState<Form>(blank);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -132,7 +133,7 @@ function Portal() {
             <SelectTrigger className="w-72 bg-card"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="new" className="bg-primary/15 font-semibold text-primary data-[highlighted]:bg-primary data-[highlighted]:text-primary-foreground">+ New Case</SelectItem>
-              {mine.map((c) => <SelectItem key={c.id} value={c.id}>{c.patient_name} · {c.hospital} · {c.admission_date ?? "no date"}</SelectItem>)}
+              {mine.map((c) => <SelectItem key={c.id} value={c.id}>{c.is_demo ? "Demo · " : ""}{c.patient_name} · {c.hospital} · {c.admission_date ?? "no date"}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
@@ -174,6 +175,8 @@ function Portal() {
                 <Button type="button" onClick={viewChecklist}>View Checklist</Button>
                 <Button type="submit" disabled={busy || !isSupportedCoverage(coverage, form)}>Create Case</Button>
               </div>
+            ) : isDemoSelected ? (
+              <p className="text-sm text-muted-foreground">This is the shared demo case — you can view its details and checklist, but it can't be changed.</p>
             ) : (
               <Button type="submit" disabled={busy || !isSupportedCoverage(coverage, form)}>Update details</Button>
             )}
