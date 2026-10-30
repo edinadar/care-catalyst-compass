@@ -121,7 +121,7 @@ function Portal() {
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
       <div className="rounded-2xl bg-hero p-6 text-primary-foreground shadow-card">
         <h1 className="text-2xl font-bold md:text-3xl">Let's get your documents ready.</h1>
-        <p className="mt-2 whitespace-nowrap text-sm opacity-90">Enter your insurance details and admission dates. Your document checklist fills in automatically from{"\u00A0"}your{"\u00A0"}insurer.</p>
+        <p className="mt-2 md:whitespace-nowrap text-sm opacity-90">Enter your insurance details and admission dates. Your document checklist fills in automatically from{"\u00A0"}your{"\u00A0"}insurer.</p>
       </div>
 
       {mine.length > 0 && (
