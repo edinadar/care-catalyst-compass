@@ -18,10 +18,6 @@ export function AppFooter() {
           <p>
             &copy; {year} Meridian Health Network. All rights reserved.
           </p>
-          <p className="mt-1">
-            ClaimRight AI is an AI-assisted document readiness tool. It uses fictional sample data and does not
-            guarantee claim approval or payment.
-          </p>
         </div>
       </div>
     </footer>
