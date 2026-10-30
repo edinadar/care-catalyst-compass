@@ -18,6 +18,10 @@ export const DOC_TYPES: { value: string; label: string }[] = [
 ];
 export const docTypeLabel = (v: string) => DOC_TYPES.find((d) => d.value === v)?.label ?? v;
 
+/** Document types a claim may proceed without; they never count as Missing. */
+export const OPTIONAL_DOC_TYPES = ["preauth_form", "cost_estimate"];
+export const isOptionalDocType = (v: string) => OPTIONAL_DOC_TYPES.includes(v);
+
 export interface ChecklistItemLike {
   doc_type: string;
   label: string;
@@ -34,9 +38,10 @@ export interface ReadinessRow {
   doc_type: string;
   label: string;
   status: DocStatus;
+  optional?: boolean;
 }
 
-/** Latest validation per doc type wins; required items with nothing are Missing. */
+/** Latest validation per doc type wins; required items with nothing are Missing. Optional types are always listed but never block readiness. */
 export function evaluateChecklist(items: ChecklistItemLike[], validations: ValidationLike[]): ReadinessRow[] {
   const latest = new Map<string, ValidationLike>();
   for (const v of validations) {
@@ -44,15 +49,21 @@ export function evaluateChecklist(items: ChecklistItemLike[], validations: Valid
     if (!cur || cur.created_at < v.created_at) latest.set(v.doc_type, v);
   }
   return items
-    .filter((i) => i.required)
-    .map((i) => ({ doc_type: i.doc_type, label: i.label, status: latest.get(i.doc_type)?.status ?? "missing" }));
+    .filter((i) => i.required || isOptionalDocType(i.doc_type))
+    .map((i) => ({
+      doc_type: i.doc_type,
+      label: i.label,
+      status: latest.get(i.doc_type)?.status ?? "missing",
+      optional: isOptionalDocType(i.doc_type),
+    }));
 }
 
-/** Score: Present = 1, Needs Attention / Unclear = 0.5, Missing = 0. */
+/** Score: Present = 1, Needs Attention / Unclear = 0.5, Missing = 0. Uploaded optional documents count; missing ones do not. */
 export function readinessScore(rows: ReadinessRow[]): number {
-  if (rows.length === 0) return 0;
-  const pts = rows.reduce((s, r) => s + (r.status === "present" ? 1 : r.status === "missing" ? 0 : 0.5), 0);
-  return Math.round((pts / rows.length) * 100);
+  const counted = rows.filter((r) => !(r.optional && r.status === "missing"));
+  if (counted.length === 0) return 0;
+  const pts = counted.reduce((s, r) => s + (r.status === "present" ? 1 : r.status === "missing" ? 0 : 0.5), 0);
+  return Math.round((pts / counted.length) * 100);
 }
 
 /** Any Unclear item routes the case to a human reviewer. */
@@ -60,9 +71,10 @@ export function needsHumanReview(rows: ReadinessRow[]): boolean {
   return rows.some((r) => r.status === "unclear");
 }
 
-/** Ready for review only when every required document is Present. */
+/** Ready for review only when every required document is Present; missing optional documents do not hold the case back. */
 export function nextCaseStatus(rows: ReadinessRow[]): "ready_for_review" | "documents_pending" {
-  return rows.length > 0 && rows.every((r) => r.status === "present") ? "ready_for_review" : "documents_pending";
+  const needed = rows.filter((r) => !(r.optional && r.status === "missing"));
+  return needed.length > 0 && needed.every((r) => r.status === "present") ? "ready_for_review" : "documents_pending";
 }
 
 export const CASE_STATUS_LABEL: Record<string, string> = {
