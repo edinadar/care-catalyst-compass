@@ -6,7 +6,7 @@ export function AppFooter() {
 
   return (
     <footer className="mt-auto border-t bg-card">
-      <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-6 text-center sm:flex-row sm:justify-between sm:text-left">
+      <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-6 text-center sm:flex-row sm:justify-between sm:text-left sm:pr-28">
         <img
           src={logo.url}
           alt="Meridian Health Network — People. Health. Progress."
