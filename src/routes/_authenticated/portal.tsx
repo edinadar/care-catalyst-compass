@@ -15,7 +15,7 @@ import { casesQuery, checklistsQuery, coverageQuery } from "@/lib/queries";
 import { CoverageFields } from "@/components/care/CoverageFields";
 import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
 import { isOptionalDocType, mergeChecklists } from "@/lib/readiness";
-import { displayName, useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_authenticated/portal")({
   head: () => ({
@@ -57,7 +57,6 @@ const blank: Form = { patient_name: "", hospital: "", insurer: "", tpa: "", poli
 
 function Portal() {
   const { user } = useAuth();
-  const greeting = displayName(user).split(" ")[0];
   const { data: cases } = useSuspenseQuery(casesQuery);
   const { data: lists } = useSuspenseQuery(checklistsQuery);
   const { data: coverage } = useSuspenseQuery(coverageQuery);
