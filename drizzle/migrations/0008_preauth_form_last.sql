@@ -1,0 +1,1 @@
+update public.checklist_items set sort_order = 99 where doc_type = 'preauth_form';

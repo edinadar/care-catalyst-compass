@@ -11,10 +11,10 @@ export const STATUS_LABEL: Record<DocStatus, string> = {
 export const DOC_TYPES: { value: string; label: string }[] = [
   { value: "insurance_card", label: "Insurance card" },
   { value: "id_proof", label: "Photo ID" },
-  { value: "preauth_form", label: "Pre-authorisation form" },
   { value: "prescription", label: "Prescription / admission advice" },
   { value: "reports", label: "Medical reports" },
   { value: "cost_estimate", label: "Cost estimate" },
+  { value: "preauth_form", label: "Pre-authorisation form" },
 ];
 export const docTypeLabel = (v: string) => DOC_TYPES.find((d) => d.value === v)?.label ?? v;
 
