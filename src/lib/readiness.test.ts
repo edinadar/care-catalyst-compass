@@ -12,7 +12,29 @@ describe("readiness rules", () => {
   it("marks required documents with no validation as Missing", () => {
     const rows = evaluateChecklist(items, [{ doc_type: "insurance_card", status: "present", created_at: "2026-01-01" }]);
     expect(rows.find((r) => r.doc_type === "cost_estimate")?.status).toBe("missing");
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(4);
+  });
+
+  it("treats the pre-authorisation form and cost estimate as optional even when a checklist requires them", () => {
+    const rows = evaluateChecklist(items, []);
+    expect(rows.find((r) => r.doc_type === "cost_estimate")?.optional).toBe(true);
+    expect(rows.find((r) => r.doc_type === "preauth_form", )?.optional).toBeUndefined; // not in this checklist
+    expect(rows.find((r) => r.doc_type === "id_proof")?.optional).toBe(false);
+  });
+
+  it("never penalises missing optional documents in the score or case status", () => {
+    expect(
+      readinessScore([
+        { doc_type: "insurance_card", label: "", status: "present" },
+        { doc_type: "cost_estimate", label: "", status: "missing", optional: true },
+      ]),
+    ).toBe(100);
+    expect(
+      nextCaseStatus([
+        { doc_type: "insurance_card", label: "", status: "present" },
+        { doc_type: "preauth_form", label: "", status: "missing", optional: true },
+      ]),
+    ).toBe("ready_for_review");
   });
 
   it("uses the latest validation for a document type", () => {
