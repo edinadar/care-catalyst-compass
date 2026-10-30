@@ -176,7 +176,10 @@ function Portal() {
             ) : isDemoSelected ? (
               <p className="text-sm text-muted-foreground">This is the shared demo case — you can view its details and checklist, but it can't be changed.</p>
             ) : (
-              <Button type="submit" disabled={busy || !isSupportedCoverage(coverage, form)}>Update details</Button>
+              <div className="flex flex-wrap gap-3">
+                <Button type="submit" disabled={busy || !isSupportedCoverage(coverage, form)}>Update details</Button>
+                <Button type="button" variant="outline" onClick={() => navigate({ to: "/readiness", search: { caseId: editing } })}>Readiness Check</Button>
+              </div>
             )}
           </form>
         </Card>
