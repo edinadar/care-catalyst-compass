@@ -178,7 +178,7 @@ function Portal() {
             ) : (
               <div className="flex flex-wrap gap-3">
                 <Button type="submit" disabled={busy || !isSupportedCoverage(coverage, form)}>Update details</Button>
-                <Button type="button" variant="outline" onClick={() => navigate({ to: "/readiness", search: { caseId: editing } })}>Readiness Check</Button>
+                <Button type="button" className="bg-primary-bright text-primary-foreground hover:bg-primary-bright/90" onClick={() => navigate({ to: "/readiness", search: { caseId: editing } })}>Readiness Check</Button>
               </div>
             )}
           </form>
