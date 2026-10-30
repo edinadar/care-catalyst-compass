@@ -4,6 +4,7 @@ import { evaluateChecklist, readinessScore, needsHumanReview, nextCaseStatus, AC
 const items = [
   { doc_type: "insurance_card", label: "Card", required: true },
   { doc_type: "id_proof", label: "ID", required: true },
+  { doc_type: "preauth_form", label: "Pre-auth", required: true },
   { doc_type: "cost_estimate", label: "Estimate", required: true },
   { doc_type: "reports", label: "Reports", required: false },
 ];
@@ -18,8 +19,9 @@ describe("readiness rules", () => {
   it("treats the pre-authorisation form and cost estimate as optional even when a checklist requires them", () => {
     const rows = evaluateChecklist(items, []);
     expect(rows.find((r) => r.doc_type === "cost_estimate")?.optional).toBe(true);
-    expect(rows.find((r) => r.doc_type === "preauth_form", )?.optional).toBeUndefined; // not in this checklist
+    expect(rows.find((r) => r.doc_type === "preauth_form")?.optional).toBe(true);
     expect(rows.find((r) => r.doc_type === "id_proof")?.optional).toBe(false);
+    expect(rows.find((r) => r.doc_type === "reports")).toBeUndefined();
   });
 
   it("never penalises missing optional documents in the score or case status", () => {
