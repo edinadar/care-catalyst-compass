@@ -151,10 +151,10 @@ function Dashboard() {
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((c) => (
-          <Card key={c.label} className="p-4 shadow-card">
-            <div className="flex items-center justify-between text-muted-foreground">
-              <span className="text-xs font-medium sm:text-sm">{c.label}</span>
+          <Card key={c.label} className="p-4 text-center shadow-card">
+            <div className="flex items-center justify-center gap-2 text-muted-foreground">
               <c.icon className="h-4 w-4 text-primary" />
+              <span className="text-xs font-medium sm:text-sm">{c.label}</span>
             </div>
             <div className="mt-2 font-display text-3xl font-bold">{c.value}</div>
           </Card>
