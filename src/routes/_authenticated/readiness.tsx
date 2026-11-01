@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { CaseStatusBadge, DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
 import { ResultPoints } from "@/components/care/ResultPoints";
 import { supabase } from "@/integrations/supabase/client";
-import { caseQuery, casesQuery, checklistsQuery, coverageQuery } from "@/lib/queries";
+import { caseQuery, casesQuery, checklistsQuery, coverageQuery, creatorsQuery } from "@/lib/queries";
 import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
 import { approvedIdListText, docTypeLabel, evaluateChecklist, needsHumanReview, nextCaseStatus, readinessScore, type DocStatus } from "@/lib/readiness";
 import { displayName, useAuth } from "@/lib/auth";
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/readiness")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(casesQuery), context.queryClient.ensureQueryData(checklistsQuery)]),
+  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(casesQuery), context.queryClient.ensureQueryData(checklistsQuery), context.queryClient.ensureQueryData(creatorsQuery)]),
   component: ReadinessPage,
 });
 
