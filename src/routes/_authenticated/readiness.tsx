@@ -59,6 +59,7 @@ function Readiness({ caseId }: { caseId: string }) {
   const { data } = useSuspenseQuery(caseQuery(caseId));
   const { data: lists } = useSuspenseQuery(checklistsQuery);
   const { data: coverage } = useSuspenseQuery(coverageQuery);
+  const { data: creators } = useSuspenseQuery(creatorsQuery);
   const { user } = useAuth();
   const qc = useQueryClient();
   const [note, setNote] = useState("");
