@@ -43,6 +43,7 @@ const schema = z
     hospital: z.string().trim().min(1, "Choose a hospital").max(100),
     insurer: z.string().trim().min(1, "Choose an insurer").max(100),
     tpa: z.string().trim().max(100),
+    patient_relation: z.union([z.literal(""), z.literal("Self"), z.literal("Dependent"), z.literal("Caregiver")]),
     policy_number: z.string().trim().max(50),
     admission_date: z.string().min(1, "Enter the admission date"),
     discharge_date: z.string(),
@@ -58,7 +59,7 @@ const schema = z
   .refine((v) => !v.discharge_date || v.discharge_date >= v.admission_date, { message: "Discharge must be on or after admission", path: ["discharge_date"] });
 
 type Form = z.input<typeof schema>;
-const blank: Form = { patient_name: "", patient_email: "", hospital: "", insurer: "", tpa: "", policy_number: "", admission_date: "", discharge_date: "", procedure_name: "", estimated_cost: "" };
+const blank: Form = { patient_name: "", patient_email: "", patient_relation: "Self", hospital: "", insurer: "", tpa: "", policy_number: "", admission_date: "", discharge_date: "", procedure_name: "", estimated_cost: "" };
 
 function Portal() {
   const { user } = useAuth();
@@ -84,7 +85,7 @@ function Portal() {
     const c = mine.find((x) => x.id === id);
     setForm(
       c
-        ? { patient_name: c.patient_name, patient_email: c.patient_email ?? "", hospital: c.hospital, insurer: c.insurer, tpa: c.tpa ?? "", policy_number: c.policy_number ?? "", admission_date: c.admission_date ?? "", discharge_date: c.discharge_date ?? "", procedure_name: c.procedure_name ?? "", estimated_cost: c.estimated_cost == null ? "" : String(c.estimated_cost) }
+        ? { patient_name: c.patient_name, patient_email: c.patient_email ?? "", patient_relation: c.patient_relation ?? "", hospital: c.hospital, insurer: c.insurer, tpa: c.tpa ?? "", policy_number: c.policy_number ?? "", admission_date: c.admission_date ?? "", discharge_date: c.discharge_date ?? "", procedure_name: c.procedure_name ?? "", estimated_cost: c.estimated_cost == null ? "" : String(c.estimated_cost) }
         : blank,
     );
   }
