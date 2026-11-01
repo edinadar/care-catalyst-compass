@@ -109,6 +109,7 @@ export type Database = {
           insurer: string
           is_demo: boolean
           needs_human_review: boolean
+          patient_email: string | null
           patient_name: string
           patient_user_id: string | null
           policy_number: string | null
@@ -129,6 +130,7 @@ export type Database = {
           insurer: string
           is_demo?: boolean
           needs_human_review?: boolean
+          patient_email?: string | null
           patient_name: string
           patient_user_id?: string | null
           policy_number?: string | null
@@ -149,6 +151,7 @@ export type Database = {
           insurer?: string
           is_demo?: boolean
           needs_human_review?: boolean
+          patient_email?: string | null
           patient_name?: string
           patient_user_id?: string | null
           policy_number?: string | null
