@@ -69,7 +69,7 @@ function ReviewerPage() {
   );
 }
 
-function ReviewPanel({ caseId }: { caseId: string }) {
+function ReviewPanel({ caseId, creator }: { caseId: string; creator?: string }) {
   const { data } = useSuspenseQuery(caseQuery(caseId));
   const { data: coverage } = useSuspenseQuery(coverageQuery);
   const { user, isAdmin } = useAuth();
@@ -101,6 +101,7 @@ function ReviewPanel({ caseId }: { caseId: string }) {
       <Card className="p-5 shadow-card">
         <div className="flex flex-wrap items-center gap-2"><h2 className="text-xl font-bold">{c.patient_name}</h2>{c.is_demo && <DemoBadge />}</div>
         <p className="text-sm text-muted-foreground">{c.hospital} · {c.insurer} · {c.tpa ?? "No TPA"} · Policy {c.policy_number ?? "—"} · ₹{c.estimated_cost ?? "—"}</p>
+        {creator && <p className="text-sm text-muted-foreground">Created by {creator}</p>}
         <Button asChild variant="link" className="px-0"><Link to="/readiness" search={{ caseId }}>Open readiness checker →</Link></Button>
       </Card>
       <Card className="p-5 shadow-card">
