@@ -144,7 +144,7 @@ function Portal() {
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <Card className="p-6 shadow-card">
-          <form onSubmit={save} className="space-y-6">
+          <form onSubmit={save} noValidate className="space-y-6">
             <section className="space-y-4">
               <h2 className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4 text-primary" /> Insurance details</h2>
               <div className="grid gap-4 sm:grid-cols-2">
