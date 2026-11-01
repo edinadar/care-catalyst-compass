@@ -84,6 +84,11 @@ function Assign() {
   const { data: users } = useSuspenseQuery(profilesQuery);
   const qc = useQueryClient();
   const reviewers = users.filter((u) => u.roles.includes("reviewer"));
+  const creatorOf = (uid: string | null) => {
+    if (!uid) return "—";
+    const u = users.find((x) => x.id === uid);
+    return u?.full_name?.trim() || u?.email || "—";
+  };
   async function assign(id: string, rid: string) {
     const { error } = await supabase.from("cases").update({ assigned_reviewer_id: rid === "none" ? null : rid }).eq("id", id);
     if (error) { toast.error(error.message); return; }
@@ -95,7 +100,7 @@ function Assign() {
       {reviewers.length === 0 && <p className="p-4 text-sm text-muted-foreground">Give someone the reviewer role first.</p>}
       {cases.map((c) => (
         <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-          <div><p className="font-medium">{c.patient_name} {c.is_demo && <DemoBadge label="Demo" />}</p><p className="text-xs text-muted-foreground">{c.hospital} · {c.insurer}</p></div>
+          <div><p className="font-medium">{c.patient_name} {c.is_demo && <DemoBadge label="Demo" />}</p><p className="text-xs text-muted-foreground">{c.hospital} · {c.insurer}</p><p className="text-xs text-muted-foreground">Created by {creatorOf(c.patient_user_id)}</p></div>
           <Select value={c.assigned_reviewer_id ?? "none"} onValueChange={(v) => assign(c.id, v)}>
             <SelectTrigger className="w-60"><SelectValue /></SelectTrigger>
             <SelectContent>

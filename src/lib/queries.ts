@@ -21,6 +21,17 @@ export const casesQuery = queryOptions({
   },
 });
 
+// Case creators (the owning user) keyed by user id for "Created by" columns.
+// RLS limits what each viewer can read; names simply stay blank for users they cannot see.
+export const creatorsQuery = queryOptions({
+  queryKey: ["case-creators"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("profiles").select("id, full_name, email");
+    if (error) throw error;
+    return new Map((data ?? []).map((p) => [p.id, (p.full_name?.trim() || p.email || "").trim()] as const));
+  },
+});
+
 export const caseQuery = (id: string) =>
   queryOptions({
     queryKey: ["case", id],

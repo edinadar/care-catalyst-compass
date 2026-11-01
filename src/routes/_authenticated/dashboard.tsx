@@ -14,7 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CaseStatusBadge, DemoBadge, Disclaimer } from "@/components/care/badges";
 import { CaseIdCell } from "@/components/care/CaseId";
 import { CaseStatusChart, ReadinessCategoryChart } from "@/components/care/charts";
-import { allNotesQuery, allValidationsQuery, casesQuery, checklistsQuery } from "@/lib/queries";
+import { allNotesQuery, allValidationsQuery, casesQuery, checklistsQuery, creatorsQuery } from "@/lib/queries";
 import { CASE_STATUS_LABEL, docTypeLabel, evaluateChecklist, STATUS_LABEL } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
 
@@ -44,6 +44,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       context.queryClient.ensureQueryData(allValidationsQuery),
       context.queryClient.ensureQueryData(checklistsQuery),
       context.queryClient.ensureQueryData(allNotesQuery),
+      context.queryClient.ensureQueryData(creatorsQuery),
     ]),
   component: Dashboard,
   errorComponent: ({ error }) => <div className="p-8 text-danger">{(error as Error).message}</div>,
@@ -61,6 +62,7 @@ function Dashboard() {
   const { data: validations } = useSuspenseQuery(allValidationsQuery);
   const { data: checklists } = useSuspenseQuery(checklistsQuery);
   const { data: notes } = useSuspenseQuery(allNotesQuery);
+  const { data: creators } = useSuspenseQuery(creatorsQuery);
   // Notes arrive latest-first, so the first entry per case is the most recent.
   const latestNote = new Map(notes.map((n) => [n.case_id, n] as const).reverse());
 
@@ -195,6 +197,7 @@ function Dashboard() {
                 )}
                 <TableHead>Case ID</TableHead>
                 <TableHead>Patient</TableHead>
+                <TableHead>Created by</TableHead>
                 <TableHead>Hospital</TableHead>
                 <TableHead>Insurer</TableHead>
                 <TableHead>TPA</TableHead>
@@ -206,7 +209,7 @@ function Dashboard() {
             </TableHeader>
             <TableBody>
               {perCase.length === 0 && (
-                <TableRow><TableCell colSpan={showSelect ? 10 : 9} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={showSelect ? 11 : 10} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
               )}
               {perCase.map(({ c }) => (
                 <TableRow key={c.id} data-state={selected.has(c.id) ? "selected" : undefined}>
@@ -225,6 +228,7 @@ function Dashboard() {
                     <div>{c.patient_name}</div>
                     {c.is_demo && <DemoBadge label="Demo case" />}
                   </TableCell>
+                  <TableCell className="whitespace-nowrap text-sm">{c.patient_user_id ? creators.get(c.patient_user_id) || "—" : "—"}</TableCell>
                   <TableCell>{c.hospital}</TableCell>
                   <TableCell>{c.insurer}</TableCell>
                   <TableCell>{c.tpa ?? "—"}</TableCell>

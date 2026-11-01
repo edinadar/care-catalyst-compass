@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CaseStatusBadge, DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
 import { ResultPoints } from "@/components/care/ResultPoints";
 import { supabase } from "@/integrations/supabase/client";
-import { caseQuery, casesQuery, coverageQuery } from "@/lib/queries";
+import { caseQuery, casesQuery, coverageQuery, creatorsQuery } from "@/lib/queries";
 import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
 import { docTypeLabel } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
@@ -26,13 +26,18 @@ export const Route = createFileRoute("/_authenticated/reviewer")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(casesQuery),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(casesQuery),
+      context.queryClient.ensureQueryData(creatorsQuery),
+    ]),
   component: ReviewerPage,
 });
 
 function ReviewerPage() {
   const { isReviewer, isAdmin, user } = useAuth();
   const { data: cases } = useSuspenseQuery(casesQuery);
+  const { data: creators } = useSuspenseQuery(creatorsQuery);
   const [sel, setSel] = useState<string | null>(null);
   if (!isReviewer && !isAdmin) return <main className="p-8 text-sm text-muted-foreground">This page is for claims reviewers.</main>;
 
@@ -48,6 +53,7 @@ function ReviewerPage() {
           <button key={c.id} onClick={() => setSel(c.id)} className={`w-full rounded-xl border bg-card p-3 text-left shadow-card ${sel === c.id ? "ring-2 ring-primary" : ""}`}>
             <div className="flex items-center justify-between gap-2"><span className="font-medium">{c.patient_name}</span><CaseStatusBadge status={c.status} /></div>
             <p className="text-xs text-muted-foreground">{c.hospital} · {c.insurer}</p>
+            <p className="text-xs text-muted-foreground">Created by {c.patient_user_id ? creators.get(c.patient_user_id) || "unknown user" : "—"}</p>
             <div className="mt-1 flex gap-2">
               {c.needs_human_review && <span className="text-xs font-semibold text-unclear">Needs human review</span>}
               {c.is_demo && <DemoBadge label="Demo" />}
@@ -56,14 +62,14 @@ function ReviewerPage() {
         ))}
       </div>
       <div className="space-y-4">
-        {sel ? <Suspense fallback={<Loader2 className="h-5 w-5 animate-spin" />}><ReviewPanel caseId={sel} /></Suspense> : <p className="pt-12 text-sm text-muted-foreground">Select a case to review.</p>}
+        {sel ? <Suspense fallback={<Loader2 className="h-5 w-5 animate-spin" />}><ReviewPanel caseId={sel} creator={creators.get(cases.find((c) => c.id === sel)?.patient_user_id ?? "")} /></Suspense> : <p className="pt-12 text-sm text-muted-foreground">Select a case to review.</p>}
         <Disclaimer />
       </div>
     </main>
   );
 }
 
-function ReviewPanel({ caseId }: { caseId: string }) {
+function ReviewPanel({ caseId, creator }: { caseId: string; creator?: string | undefined }) {
   const { data } = useSuspenseQuery(caseQuery(caseId));
   const { data: coverage } = useSuspenseQuery(coverageQuery);
   const { user, isAdmin } = useAuth();
@@ -95,6 +101,7 @@ function ReviewPanel({ caseId }: { caseId: string }) {
       <Card className="p-5 shadow-card">
         <div className="flex flex-wrap items-center gap-2"><h2 className="text-xl font-bold">{c.patient_name}</h2>{c.is_demo && <DemoBadge />}</div>
         <p className="text-sm text-muted-foreground">{c.hospital} · {c.insurer} · {c.tpa ?? "No TPA"} · Policy {c.policy_number ?? "—"} · ₹{c.estimated_cost ?? "—"}</p>
+        {creator && <p className="text-sm text-muted-foreground">Created by {creator}</p>}
         <Button asChild variant="link" className="px-0"><Link to="/readiness" search={{ caseId }}>Open readiness checker →</Link></Button>
       </Card>
       <Card className="p-5 shadow-card">
