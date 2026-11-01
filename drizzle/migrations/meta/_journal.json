@@ -71,6 +71,13 @@
       "when": 1793543294848,
       "tag": "0009_patient_email_add",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793543754166,
+      "tag": "0010_patient_relation_add",
+      "breakpoints": true
     }
   ]
 }

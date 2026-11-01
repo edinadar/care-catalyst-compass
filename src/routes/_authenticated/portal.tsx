@@ -43,6 +43,7 @@ const schema = z
     hospital: z.string().trim().min(1, "Choose a hospital").max(100),
     insurer: z.string().trim().min(1, "Choose an insurer").max(100),
     tpa: z.string().trim().max(100),
+    patient_relation: z.union([z.literal(""), z.literal("Self"), z.literal("Dependent"), z.literal("Caregiver")]),
     policy_number: z.string().trim().max(50),
     admission_date: z.string().min(1, "Enter the admission date"),
     discharge_date: z.string(),
@@ -58,7 +59,7 @@ const schema = z
   .refine((v) => !v.discharge_date || v.discharge_date >= v.admission_date, { message: "Discharge must be on or after admission", path: ["discharge_date"] });
 
 type Form = z.input<typeof schema>;
-const blank: Form = { patient_name: "", patient_email: "", hospital: "", insurer: "", tpa: "", policy_number: "", admission_date: "", discharge_date: "", procedure_name: "", estimated_cost: "" };
+const blank: Form = { patient_name: "", patient_email: "", patient_relation: "Self", hospital: "", insurer: "", tpa: "", policy_number: "", admission_date: "", discharge_date: "", procedure_name: "", estimated_cost: "" };
 
 function Portal() {
   const { user } = useAuth();
@@ -84,7 +85,7 @@ function Portal() {
     const c = mine.find((x) => x.id === id);
     setForm(
       c
-        ? { patient_name: c.patient_name, patient_email: c.patient_email ?? "", hospital: c.hospital, insurer: c.insurer, tpa: c.tpa ?? "", policy_number: c.policy_number ?? "", admission_date: c.admission_date ?? "", discharge_date: c.discharge_date ?? "", procedure_name: c.procedure_name ?? "", estimated_cost: c.estimated_cost == null ? "" : String(c.estimated_cost) }
+        ? { patient_name: c.patient_name, patient_email: c.patient_email ?? "", patient_relation: c.patient_relation ?? "", hospital: c.hospital, insurer: c.insurer, tpa: c.tpa ?? "", policy_number: c.policy_number ?? "", admission_date: c.admission_date ?? "", discharge_date: c.discharge_date ?? "", procedure_name: c.procedure_name ?? "", estimated_cost: c.estimated_cost == null ? "" : String(c.estimated_cost) }
         : blank,
     );
   }
@@ -106,7 +107,7 @@ function Portal() {
     setErrors({});
     setBusy(true);
     const v = parsed.data;
-    const row = { ...v, tpa: v.tpa || null, policy_number: v.policy_number || null, discharge_date: v.discharge_date || null, procedure_name: v.procedure_name || null, estimated_cost: v.estimated_cost ? Number(v.estimated_cost) : null };
+    const row = { ...v, patient_relation: v.patient_relation || null, tpa: v.tpa || null, policy_number: v.policy_number || null, discharge_date: v.discharge_date || null, procedure_name: v.procedure_name || null, estimated_cost: v.estimated_cost ? Number(v.estimated_cost) : null };
     const res =
       editing === "new"
         ? await supabase.from("cases").insert({ ...row, patient_user_id: user.id }).select("id").single()
@@ -150,6 +151,16 @@ function Portal() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Patient name" error={errors["patient_name"]}><Input placeholder="Full name as on your health card" value={form.patient_name} onChange={(e) => set("patient_name")(e.target.value)} /></Field>
                 <Field label="Email id" error={errors["patient_email"]}><Input type="email" placeholder="e.g. rahul@gmail.com" value={form.patient_email} onChange={(e) => set("patient_email")(e.target.value)} /></Field>
+                <Field label="Relation">
+                  <Select {...(form.patient_relation ? { value: form.patient_relation } : {})} onValueChange={(v) => set("patient_relation")(v)}>
+                    <SelectTrigger aria-label="Relation" className="bg-card"><SelectValue placeholder="Select relation" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Self">Self</SelectItem>
+                      <SelectItem value="Dependent">Dependent</SelectItem>
+                      <SelectItem value="Caregiver">Caregiver</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </Field>
                 <Field label="Policy number" error={errors["policy_number"]}><Input placeholder="As on your health card" value={form.policy_number} onChange={(e) => set("policy_number")(e.target.value)} /></Field>
               </div>
               <CoverageFields rows={coverage} value={form} onChange={(v) => { setForm((f) => ({ ...f, ...v })); setErrors({}); }} />

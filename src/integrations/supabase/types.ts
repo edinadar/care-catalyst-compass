@@ -111,6 +111,7 @@ export type Database = {
           needs_human_review: boolean
           patient_email: string | null
           patient_name: string
+          patient_relation: string | null
           patient_user_id: string | null
           policy_number: string | null
           procedure_name: string | null
@@ -132,6 +133,7 @@ export type Database = {
           needs_human_review?: boolean
           patient_email?: string | null
           patient_name: string
+          patient_relation?: string | null
           patient_user_id?: string | null
           policy_number?: string | null
           procedure_name?: string | null
@@ -153,6 +155,7 @@ export type Database = {
           needs_human_review?: boolean
           patient_email?: string | null
           patient_name?: string
+          patient_relation?: string | null
           patient_user_id?: string | null
           policy_number?: string | null
           procedure_name?: string | null
