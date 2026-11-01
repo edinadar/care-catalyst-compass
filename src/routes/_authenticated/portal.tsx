@@ -152,7 +152,7 @@ function Portal() {
                 <Field label="Patient name" error={errors["patient_name"]}><Input placeholder="Full name as on your health card" value={form.patient_name} onChange={(e) => set("patient_name")(e.target.value)} /></Field>
                 <Field label="Email id" error={errors["patient_email"]}><Input type="email" placeholder="e.g. rahul@gmail.com" value={form.patient_email} onChange={(e) => set("patient_email")(e.target.value)} /></Field>
                 <Field label="Relation">
-                  <Select value={form.patient_relation || undefined} onValueChange={(v) => set("patient_relation")(v)}>
+                  <Select {...(form.patient_relation ? { value: form.patient_relation } : {})} onValueChange={(v) => set("patient_relation")(v)}>
                     <SelectTrigger aria-label="Relation" className="bg-card"><SelectValue placeholder="Select relation" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Self">Self</SelectItem>
