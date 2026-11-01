@@ -120,6 +120,7 @@ function Readiness({ caseId }: { caseId: string }) {
               {c.is_demo && <DemoBadge label="Demo case — simulated results" />}
             </div>
             <p className="text-sm text-muted-foreground">{c.hospital} · {c.insurer}{c.tpa ? ` · ${c.tpa}` : ""} · Admission {c.admission_date ?? "TBC"}</p>
+            <p className="text-xs text-muted-foreground">Created by {c.patient_user_id ? creators.get(c.patient_user_id) || "unknown user" : "—"}</p>
             <div className="mt-2 flex gap-2"><CaseStatusBadge status={c.status} />{human && <span className="inline-flex items-center gap-1 rounded-full bg-unclear-soft px-2.5 py-0.5 text-xs font-semibold text-unclear"><UserRoundSearch className="h-3 w-3" /> Human review</span>}</div>
           </div>
           <div className="w-full sm:w-56">
