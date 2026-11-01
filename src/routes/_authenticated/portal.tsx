@@ -85,7 +85,7 @@ function Portal() {
     const c = mine.find((x) => x.id === id);
     setForm(
       c
-        ? { patient_name: c.patient_name, patient_email: c.patient_email ?? "", patient_relation: c.patient_relation ?? "", hospital: c.hospital, insurer: c.insurer, tpa: c.tpa ?? "", policy_number: c.policy_number ?? "", admission_date: c.admission_date ?? "", discharge_date: c.discharge_date ?? "", procedure_name: c.procedure_name ?? "", estimated_cost: c.estimated_cost == null ? "" : String(c.estimated_cost) }
+        ? { patient_name: c.patient_name, patient_email: c.patient_email ?? "", patient_relation: (c.patient_relation ?? "") as Form["patient_relation"], hospital: c.hospital, insurer: c.insurer, tpa: c.tpa ?? "", policy_number: c.policy_number ?? "", admission_date: c.admission_date ?? "", discharge_date: c.discharge_date ?? "", procedure_name: c.procedure_name ?? "", estimated_cost: c.estimated_cost == null ? "" : String(c.estimated_cost) }
         : blank,
     );
   }
