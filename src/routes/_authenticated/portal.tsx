@@ -162,6 +162,7 @@ function Portal() {
                     min={0}
                     step="any"
                     placeholder="e.g. 65000"
+                    className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     value={form.estimated_cost}
                     onChange={(e) => set("estimated_cost")(e.target.value)}
                   />
