@@ -69,7 +69,7 @@ function ReviewerPage() {
   );
 }
 
-function ReviewPanel({ caseId, creator }: { caseId: string; creator?: string }) {
+function ReviewPanel({ caseId, creator }: { caseId: string; creator?: string | undefined }) {
   const { data } = useSuspenseQuery(caseQuery(caseId));
   const { data: coverage } = useSuspenseQuery(coverageQuery);
   const { user, isAdmin } = useAuth();
