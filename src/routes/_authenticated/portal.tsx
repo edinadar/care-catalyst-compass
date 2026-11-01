@@ -35,6 +35,11 @@ export const Route = createFileRoute("/_authenticated/portal")({
 const schema = z
   .object({
     patient_name: z.string().trim().min(1, "Enter the patient's name").max(100),
+    patient_email: z
+      .string()
+      .trim()
+      .max(120)
+      .refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), { message: "Enter a valid email id" }),
     hospital: z.string().trim().min(1, "Choose a hospital").max(100),
     insurer: z.string().trim().min(1, "Choose an insurer").max(100),
     tpa: z.string().trim().max(100),
@@ -53,7 +58,7 @@ const schema = z
   .refine((v) => !v.discharge_date || v.discharge_date >= v.admission_date, { message: "Discharge must be on or after admission", path: ["discharge_date"] });
 
 type Form = z.input<typeof schema>;
-const blank: Form = { patient_name: "", hospital: "", insurer: "", tpa: "", policy_number: "", admission_date: "", discharge_date: "", procedure_name: "", estimated_cost: "" };
+const blank: Form = { patient_name: "", patient_email: "", hospital: "", insurer: "", tpa: "", policy_number: "", admission_date: "", discharge_date: "", procedure_name: "", estimated_cost: "" };
 
 function Portal() {
   const { user } = useAuth();
@@ -79,7 +84,7 @@ function Portal() {
     const c = mine.find((x) => x.id === id);
     setForm(
       c
-        ? { patient_name: c.patient_name, hospital: c.hospital, insurer: c.insurer, tpa: c.tpa ?? "", policy_number: c.policy_number ?? "", admission_date: c.admission_date ?? "", discharge_date: c.discharge_date ?? "", procedure_name: c.procedure_name ?? "", estimated_cost: c.estimated_cost == null ? "" : String(c.estimated_cost) }
+        ? { patient_name: c.patient_name, patient_email: c.patient_email ?? "", hospital: c.hospital, insurer: c.insurer, tpa: c.tpa ?? "", policy_number: c.policy_number ?? "", admission_date: c.admission_date ?? "", discharge_date: c.discharge_date ?? "", procedure_name: c.procedure_name ?? "", estimated_cost: c.estimated_cost == null ? "" : String(c.estimated_cost) }
         : blank,
     );
   }
@@ -144,6 +149,7 @@ function Portal() {
               <h2 className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4 text-primary" /> Insurance details</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Patient name" error={errors["patient_name"]}><Input placeholder="Full name as on your health card" value={form.patient_name} onChange={(e) => set("patient_name")(e.target.value)} /></Field>
+                <Field label="Email id" error={errors["patient_email"]}><Input type="email" placeholder="e.g. rahul@gmail.com" value={form.patient_email} onChange={(e) => set("patient_email")(e.target.value)} /></Field>
                 <Field label="Policy number" error={errors["policy_number"]}><Input placeholder="As on your health card" value={form.policy_number} onChange={(e) => set("policy_number")(e.target.value)} /></Field>
               </div>
               <CoverageFields rows={coverage} value={form} onChange={(v) => { setForm((f) => ({ ...f, ...v })); setErrors({}); }} />
