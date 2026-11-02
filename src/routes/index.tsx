@@ -65,6 +65,16 @@ export function Index() {
           ))}
         </div>
       </section>
+      <section className="border-t">
+        <div className="mx-auto max-w-3xl px-4 py-14 text-center md:py-16">
+          <Quote className="mx-auto h-8 w-8 text-primary" aria-hidden="true" />
+          <blockquote className="mt-4 text-2xl font-semibold leading-snug tracking-tight md:text-3xl">
+            “Empower healthcare teams with AI so every patient receives the care they need, without unnecessary
+            documentation delays.”
+          </blockquote>
+          <p className="mt-4 text-sm font-medium text-muted-foreground">— ClaimRight AI Team</p>
+        </div>
+      </section>
     </main>
   );
 }
