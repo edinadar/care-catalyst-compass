@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, FileSearch, ListChecks, Quote, UserCheck } from "lucide-react";
+import { CheckCircle2, FileSearch, FileText, Gauge, Lightbulb, ListChecks, Quote, RefreshCw, SearchCheck, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Disclaimer } from "@/components/care/badges";
 import hero from "@/assets/hero.jpg";
@@ -24,6 +24,15 @@ const features = [
   { icon: FileSearch, title: "AI document check", text: "Upload PDF, JPG or PNG files. We flag what's missing, unclear or inconsistent — in plain words." },
   { icon: CheckCircle2, title: "Action checklist", text: "A short to-do list so you know what to fix before you reach the insurance desk." },
   { icon: UserCheck, title: "Human review", text: "Anything unclear is routed to a claims reviewer instead of guessed." },
+];
+
+const aiCapabilities = [
+  { icon: ListChecks, title: "Document checklist validation", text: "Cross-checks your uploaded documents against your insurer's checklist." },
+  { icon: SearchCheck, title: "Missing information detection", text: "Flags missing signatures, dates and other critical fields before you submit." },
+  { icon: Gauge, title: "Readiness scoring", text: "Quantifies how ready your submission is before the hospital desk review." },
+  { icon: FileText, title: "Format & content verification", text: "Ensures mandatory fields — patient details, doctor information, cost estimates, policy numbers — are present and correctly formatted." },
+  { icon: Lightbulb, title: "Explanation of issues", text: "Explains every problem in simple language, with actionable suggestions to fix it." },
+  { icon: RefreshCw, title: "Continuous learning & improvement", text: "Refines its rules using hospital, insurer and TPA feedback." },
 ];
 
 export function Index() {
@@ -66,6 +75,23 @@ export function Index() {
         </div>
       </section>
       <section className="border-t">
+        <div className="mx-auto max-w-7xl px-4 py-14 md:py-16">
+          <h2 className="text-center text-2xl font-bold tracking-tight md:text-3xl">What the AI does</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">
+            Six ways ClaimRight AI prepares your documents before the insurance desk ever sees them.
+          </p>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {aiCapabilities.map((c) => (
+              <div key={c.title} className="rounded-xl border bg-card p-6 shadow-card">
+                <c.icon className="h-6 w-6 text-primary" aria-hidden="true" />
+                <h3 className="mt-3 font-semibold">{c.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{c.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="border-t bg-card">
         <div className="mx-auto max-w-3xl px-4 py-14 text-center md:py-16">
           <Quote className="mx-auto h-8 w-8 text-primary" aria-hidden="true" />
           <blockquote className="mt-4 text-2xl font-semibold leading-snug tracking-tight md:text-3xl">
