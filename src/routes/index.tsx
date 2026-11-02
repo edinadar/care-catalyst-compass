@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, FileSearch, ListChecks, UserCheck } from "lucide-react";
+import { CheckCircle2, FileSearch, ListChecks, Quote, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Disclaimer } from "@/components/care/badges";
 import hero from "@/assets/hero.jpg";
