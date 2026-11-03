@@ -40,15 +40,15 @@ export function Index() {
   const { user, loading } = useAuth();
   return (
     <main>
-      <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
+      <section className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 md:grid-cols-2 md:py-10">
         <div>
-          <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-primary">Cashless pre-authorisation, prepared</p>
+          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-primary">Cashless pre-authorisation, prepared</p>
           <h1 className="text-4xl font-bold leading-tight md:text-5xl">Walk into admission with every document ready.</h1>
-          <p className="mt-4 max-w-lg text-lg text-muted-foreground">
+          <p className="mt-3 max-w-lg text-lg text-muted-foreground">
             ClaimRight AI checks your insurance card, ID, pre-auth form, prescriptions, reports and cost estimate against
             your insurer's checklist.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3">
             {loading ? (
               <div className="h-11 w-48 animate-pulse rounded-md bg-secondary" aria-hidden="true" />
             ) : user ? (
