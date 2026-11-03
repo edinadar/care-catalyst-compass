@@ -213,7 +213,7 @@ function Dashboard() {
         {selectedCases.length > 0 && (
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/30 bg-primary-soft px-3 py-2">
             <span className="text-sm font-medium">{selectedCases.length} case{selectedCases.length === 1 ? "" : "s"} selected</span>
-            <Button size="sm" variant="destructive" disabled={!canDeleteSelection} title={!canDeleteSelection ? "Demo cases and cases you do not own cannot be deleted." : undefined} onClick={() => setConfirmOpen(true)}>
+            <Button size="sm" variant="destructive" className="bg-destructive-light hover:bg-destructive-light/90" disabled={!canDeleteSelection} title={!canDeleteSelection ? "Demo cases and cases you do not own cannot be deleted." : undefined} onClick={() => setConfirmOpen(true)}>
               <Trash2 className="mr-1.5 h-4 w-4" /> Delete selected
             </Button>
           </div>
