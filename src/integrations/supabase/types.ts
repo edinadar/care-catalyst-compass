@@ -101,6 +101,7 @@ export type Database = {
         Row: {
           admission_date: string | null
           assigned_reviewer_id: string | null
+          case_code: string | null
           created_at: string
           discharge_date: string | null
           estimated_cost: number | null
@@ -123,6 +124,7 @@ export type Database = {
         Insert: {
           admission_date?: string | null
           assigned_reviewer_id?: string | null
+          case_code?: string | null
           created_at?: string
           discharge_date?: string | null
           estimated_cost?: number | null
@@ -145,6 +147,7 @@ export type Database = {
         Update: {
           admission_date?: string | null
           assigned_reviewer_id?: string | null
+          case_code?: string | null
           created_at?: string
           discharge_date?: string | null
           estimated_cost?: number | null
@@ -554,6 +557,7 @@ export type Database = {
     Functions: {
       can_edit_case: { Args: { _case_id: string }; Returns: boolean }
       can_view_case: { Args: { _case_id: string }; Returns: boolean }
+      case_code_initials: { Args: { value: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

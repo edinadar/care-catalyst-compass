@@ -16,6 +16,7 @@ import { CoverageFields } from "@/components/care/CoverageFields";
 import { isSupportedCoverage, UNSUPPORTED_COVERAGE } from "@/lib/coverage";
 import { isOptionalDocType, mergeChecklists } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
+import { CaseIdCell } from "@/components/care/CaseId";
 
 export const Route = createFileRoute("/_authenticated/portal")({
   head: () => ({
@@ -134,12 +135,13 @@ function Portal() {
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted-foreground">Working on:</span>
           <Select value={editing} onValueChange={pick}>
-            <SelectTrigger className="w-72 bg-card"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-full sm:w-auto sm:min-w-72 sm:max-w-full bg-card"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="new" className="bg-primary/15 font-semibold text-primary data-[highlighted]:bg-primary data-[highlighted]:text-primary-foreground">+ New Case</SelectItem>
-              {mine.map((c) => <SelectItem key={c.id} value={c.id}>{c.is_demo ? "Demo · " : ""}{c.patient_name} · {c.hospital} · {c.admission_date ?? "no date"}</SelectItem>)}
+              {mine.map((c) => <SelectItem key={c.id} value={c.id}>{c.is_demo ? "Demo · " : ""}{c.case_code} · {c.patient_name} · {c.hospital} · {c.admission_date ?? "no date"}</SelectItem>)}
             </SelectContent>
           </Select>
+          {editing !== "new" && <CaseIdCell code={mine.find((c) => c.id === editing)?.case_code ?? null} />}
         </div>
       )}
 
