@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, FileSearch, FileText, Gauge, Lightbulb, ListChecks, Quote, RefreshCw, SearchCheck, UserCheck } from "lucide-react";
+import { FileText, Gauge, Lightbulb, ListChecks, Quote, RefreshCw, SearchCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Disclaimer } from "@/components/care/badges";
 import hero from "@/assets/hero.jpg";
@@ -19,12 +19,6 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const features = [
-  { icon: ListChecks, title: "Insurer checklists", text: "Know exactly which documents your Insurance providers ask for." },
-  { icon: FileSearch, title: "AI document check", text: "Upload PDF, JPG or PNG files. We flag what's missing, unclear or inconsistent — in plain words." },
-  { icon: CheckCircle2, title: "Action checklist", text: "A short to-do list so you know what to fix before you reach the insurance desk." },
-  { icon: UserCheck, title: "Human review", text: "Anything unclear is routed to a claims reviewer instead of guessed." },
-];
 
 const aiCapabilities = [
   { icon: ListChecks, title: "Document checklist validation", text: "Cross-checks your uploaded documents against your insurer's checklist." },
