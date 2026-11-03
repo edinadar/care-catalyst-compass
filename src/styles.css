@@ -99,6 +99,12 @@
   --chart-3: oklch(0.62 0.14 65);
   --chart-4: oklch(0.56 0.19 25);
   --chart-5: oklch(0.5 0.12 295);
+  --chart-1-light: color-mix(in oklab, var(--chart-1) 50%, var(--background));
+  --chart-2-light: color-mix(in oklab, var(--chart-2) 50%, var(--background));
+  --chart-3-light: color-mix(in oklab, var(--chart-3) 50%, var(--background));
+  --chart-4-light: color-mix(in oklab, var(--chart-4) 50%, var(--background));
+  --chart-5-light: color-mix(in oklab, var(--chart-5) 50%, var(--background));
+  --chart-6-light: color-mix(in oklab, var(--muted-foreground) 50%, var(--background));
   --shadow-card: 0 1px 2px oklch(0.3 0.05 252 / 6%), 0 8px 24px -12px oklch(0.3 0.08 252 / 18%);
   --gradient-hero: linear-gradient(135deg, oklch(0.52 0.16 252), oklch(0.6 0.13 225));
   --sidebar: oklch(1 0 0);
