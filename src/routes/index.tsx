@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileText, Gauge, Lightbulb, ListChecks, Quote, RefreshCw, SearchCheck } from "lucide-react";
+import { Clock4, FileText, Gauge, HeartHandshake, Lightbulb, ListChecks, Quote, RefreshCw, SearchCheck, Users, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Disclaimer } from "@/components/care/badges";
 import hero from "@/assets/hero.jpg";
@@ -27,6 +27,13 @@ const aiCapabilities = [
   { icon: FileText, title: "Format & content verification", text: "Ensures mandatory fields — patient details, doctor information, cost estimates, policy numbers — are present and correctly formatted." },
   { icon: Lightbulb, title: "Explanation of issues", text: "Explains every problem in simple language, with actionable suggestions to fix it." },
   { icon: RefreshCw, title: "Continuous learning & improvement", text: "Refines its rules using hospital, insurer and TPA feedback." },
+];
+
+const keyBenefits = [
+  { icon: Clock4, stat: "1st", title: "Fewer avoidable delays", text: "Submissions reach the insurer desk complete on the first attempt." },
+  { icon: Zap, stat: "Secs", title: "Faster initial review", text: "AI pre-screens records in seconds, highlighting what needs human eyes." },
+  { icon: Users, stat: "Less", title: "Reduced manual effort", text: "Less back-and-forth between hospital desks, patients, and TPAs." },
+  { icon: HeartHandshake, stat: "Calm", title: "Better consistency & patient experience", text: "Peace of mind and a smoother cashless admission, every time." },
 ];
 
 export function Index() {
@@ -69,6 +76,24 @@ export function Index() {
                 <c.icon className="h-6 w-6 text-primary" aria-hidden="true" />
                 <h3 className="mt-3 font-semibold">{c.title}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{c.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="border-t">
+        <div className="mx-auto max-w-7xl px-4 py-14 md:py-16">
+          <h2 className="text-center text-2xl font-bold tracking-tight md:text-3xl">Key benefits</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">
+            What hospitals, reviewers and patients gain before admission day.
+          </p>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {keyBenefits.map((b) => (
+              <div key={b.title} className="rounded-xl border bg-card p-6 text-center shadow-card">
+                <b.icon className="mx-auto h-6 w-6 text-primary" aria-hidden="true" />
+                <p className="mt-3 font-display text-3xl font-bold tracking-tight text-primary">{b.stat}</p>
+                <h3 className="mt-1 font-semibold">{b.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{b.text}</p>
               </div>
             ))}
           </div>
