@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Activity, ClipboardCheck, FileWarning, Search, Trash2, UserRoundSearch, FolderOpen } from "lucide-react";
+import { Activity, ArrowDown, ArrowUp, ArrowUpDown, ClipboardCheck, FileWarning, Search, Trash2, UserRoundSearch, FolderOpen } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,20 @@ import { CaseStatusChart, ReadinessCategoryChart } from "@/components/care/chart
 import { allNotesQuery, allValidationsQuery, casesQuery, checklistsQuery, creatorsQuery } from "@/lib/queries";
 import { CASE_STATUS_LABEL, docTypeLabel, evaluateChecklist, STATUS_LABEL } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
+import { sortTableRows } from "@/lib/table-sort";
+
+const sortColumns = [
+  { key: "case_code", label: "Case ID" },
+  { key: "patient_name", label: "Patient" },
+  { key: "creator", label: "Created by" },
+  { key: "hospital", label: "Hospital" },
+  { key: "insurer", label: "Insurer" },
+  { key: "tpa", label: "TPA" },
+  { key: "admission_date", label: "Admission" },
+  { key: "readiness_score", label: "Readiness" },
+  { key: "note", label: "Latest note" },
+] as const;
+type SortKey = (typeof sortColumns)[number]["key"];
 
 type Search = { q?: string | undefined; hospital?: string | undefined; insurer?: string | undefined; tpa?: string | undefined; status?: string | undefined };
 
@@ -58,6 +72,7 @@ function Dashboard() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [sort, setSort] = useState<{ key: SortKey; direction: "asc" | "desc" } | null>(null);
   const { data: cases } = useSuspenseQuery(casesQuery);
   const { data: validations } = useSuspenseQuery(allValidationsQuery);
   const { data: checklists } = useSuspenseQuery(checklistsQuery);
@@ -65,6 +80,10 @@ function Dashboard() {
   const { data: creators } = useSuspenseQuery(creatorsQuery);
   // Notes arrive latest-first, so the first entry per case is the most recent.
   const latestNote = new Map(notes.map((n) => [n.case_id, n] as const).reverse());
+  const toggleSort = (key: SortKey) => setSort(previous => ({
+    key,
+    direction: previous?.key === key && previous.direction === "asc" ? "desc" : "asc",
+  }));
 
   const set = (k: keyof Search, v: string | undefined) =>
     navigate({ search: (p) => ({ ...p, [k]: v && v !== "all" ? v : undefined }) });
@@ -91,6 +110,12 @@ function Dashboard() {
       }),
     [filtered, checklists, validations],
   );
+
+  const sortedCases = sort ? sortTableRows(perCase, ({ c }) => {
+    if (sort.key === "creator") return c.patient_user_id ? creators.get(c.patient_user_id) : null;
+    if (sort.key === "note") return latestNote.get(c.id)?.note;
+    return c[sort.key];
+  }, sort.direction) : perCase;
 
   // Missing optional documents never hold a case back.
   const notReady = (r: { status: string; optional?: boolean }) => r.status !== "present" && !(r.optional && r.status === "missing");
@@ -195,15 +220,18 @@ function Dashboard() {
                     />
                   </TableHead>
                 )}
-                <TableHead>Case ID</TableHead>
-                <TableHead>Patient</TableHead>
-                <TableHead>Created by</TableHead>
-                <TableHead>Hospital</TableHead>
-                <TableHead>Insurer</TableHead>
-                <TableHead>TPA</TableHead>
-                <TableHead>Admission</TableHead>
-                <TableHead>Readiness</TableHead>
-                <TableHead>Latest note</TableHead>
+                {sortColumns.map(column => {
+                  const active = sort?.key === column.key;
+                  const Icon = active ? (sort.direction === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
+                  return (
+                    <TableHead key={column.key} aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}>
+                      <Button variant="ghost" size="sm" className="h-8 gap-1 px-0 hover:bg-transparent" onClick={() => toggleSort(column.key)}
+                        aria-label={`Sort by ${column.label}`} title={`Sort by ${column.label}`}>
+                        {column.label}<Icon className={active ? "h-3.5 w-3.5 text-primary" : "h-3.5 w-3.5 text-muted-foreground"} />
+                      </Button>
+                    </TableHead>
+                  );
+                })}
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -211,7 +239,7 @@ function Dashboard() {
               {perCase.length === 0 && (
                 <TableRow><TableCell colSpan={showSelect ? 11 : 10} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
               )}
-              {perCase.map(({ c }) => (
+              {sortedCases.map(({ c }) => (
                 <TableRow key={c.id} data-state={selected.has(c.id) ? "selected" : undefined}>
                   {showSelect && (
                     <TableCell>
