@@ -102,7 +102,7 @@ export function Index() {
       <section className="border-t bg-card">
         <div className="mx-auto max-w-3xl px-4 py-14 text-center md:py-16">
           <Quote className="mx-auto h-8 w-8 text-primary" aria-hidden="true" />
-          <blockquote className="mt-4 text-2xl font-semibold leading-snug tracking-tight md:text-3xl">
+          <blockquote className="mx-auto mt-4 max-w-3xl text-balance text-xl font-semibold leading-snug tracking-tight md:text-2xl">
             “Empower insurance policyholders & healthcare teams with AI so every patient receives the care they need, without unnecessary
             documentation delays.”
           </blockquote>
