@@ -81,6 +81,24 @@ export function Index() {
           </div>
         </div>
       </section>
+      <section className="border-t">
+        <div className="mx-auto max-w-7xl px-4 py-14 md:py-16">
+          <h2 className="text-center text-2xl font-bold tracking-tight md:text-3xl">Key benefits</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">
+            What hospitals, reviewers and patients gain before admission day.
+          </p>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {keyBenefits.map((b) => (
+              <div key={b.title} className="rounded-xl border bg-card p-6 text-center shadow-card">
+                <b.icon className="mx-auto h-6 w-6 text-primary" aria-hidden="true" />
+                <p className="mt-3 font-display text-3xl font-bold tracking-tight text-primary">{b.stat}</p>
+                <h3 className="mt-1 font-semibold">{b.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{b.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
       <section className="border-t bg-card">
         <div className="mx-auto max-w-3xl px-4 py-14 text-center md:py-16">
           <Quote className="mx-auto h-8 w-8 text-primary" aria-hidden="true" />
