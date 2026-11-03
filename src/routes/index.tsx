@@ -100,13 +100,13 @@ export function Index() {
         </div>
       </section>
       <section className="border-t bg-card">
-        <div className="mx-auto max-w-4xl px-4 py-14 text-center md:py-16">
-          <Quote className="mx-auto h-8 w-8 text-primary" aria-hidden="true" />
-          <blockquote className="mt-4 text-xl font-semibold leading-snug tracking-tight md:text-2xl">
+        <div className="mx-auto max-w-4xl px-4 py-10 text-center">
+          <Quote className="mx-auto h-7 w-7 text-primary" aria-hidden="true" />
+          <blockquote className="mt-3 text-xl font-semibold leading-snug tracking-tight md:text-2xl">
             “Empower insurance policyholders & healthcare teams with AI so every patient receives the care they need, without unnecessary
             documentation delays.”
           </blockquote>
-          <p className="mt-4 text-sm font-medium text-muted-foreground">Care Catalysts</p>
+          <p className="mt-3 text-sm font-medium text-muted-foreground">Care Catalysts</p>
         </div>
       </section>
     </main>
