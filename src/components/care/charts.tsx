@@ -2,7 +2,7 @@ import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
 import { Card } from "@/components/ui/card";
 import { CASE_STATUS_LABEL, STATUS_LABEL, type DocStatus } from "@/lib/readiness";
 
-const PALETTE = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--muted-foreground)"];
+const PALETTE = ["var(--chart-1-light)", "var(--chart-2-light)", "var(--chart-3-light)", "var(--chart-4-light)", "var(--chart-5-light)", "var(--chart-6-light)"];
 const DOC_COLOR: Record<DocStatus, string> = {
   present: "var(--success)",
   needs_attention: "var(--warning)",
@@ -23,7 +23,13 @@ export function CaseStatusChart({ cases }: { cases: { status: string }[] }) {
         ) : (
           <ResponsiveContainer>
             <PieChart>
-              <Pie data={counts} dataKey="value" nameKey="name" innerRadius={50} outerRadius={85} paddingAngle={2}>
+              <Pie data={counts} dataKey="value" nameKey="name" innerRadius={50} outerRadius={85} paddingAngle={2}
+                labelLine={false}
+                label={({ cx, cy, midAngle, innerRadius, outerRadius, value }) => {
+                  const radius = (Number(innerRadius) + Number(outerRadius)) / 2;
+                  const angle = -Number(midAngle) * Math.PI / 180;
+                  return <text x={Number(cx) + radius * Math.cos(angle)} y={Number(cy) + radius * Math.sin(angle)} fill="var(--foreground)" textAnchor="middle" dominantBaseline="central" className="text-xs font-semibold">{value}</text>;
+                }}>
                 {counts.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]} />)}
               </Pie>
               <Tooltip />
