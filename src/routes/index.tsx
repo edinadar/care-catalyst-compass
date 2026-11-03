@@ -63,17 +63,6 @@ export function Index() {
         </div>
         <img src={hero} alt="Patient at a hospital insurance desk with documents" className="aspect-[4/3] w-full rounded-2xl object-cover shadow-card" />
       </section>
-      <section className="border-t bg-card">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((f) => (
-            <div key={f.title}>
-              <f.icon className="h-6 w-6 text-primary" />
-              <h3 className="mt-3 font-semibold">{f.title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{f.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
       <section className="border-t">
         <div className="mx-auto max-w-7xl px-4 py-14 md:py-16">
           <h2 className="text-center text-2xl font-bold tracking-tight md:text-3xl">What the AI does</h2>
