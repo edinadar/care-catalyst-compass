@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend } from "recharts";
 import { Card } from "@/components/ui/card";
 import { CASE_STATUS_LABEL, STATUS_LABEL, type DocStatus } from "@/lib/readiness";
 
@@ -53,12 +53,13 @@ export function ReadinessCategoryChart({ statuses }: { statuses: DocStatus[] }) 
       <h3 className="font-semibold">Document readiness</h3>
       <div className="h-64">
         <ResponsiveContainer>
-          <BarChart data={data}>
+          <BarChart data={data} margin={{ top: 24, right: 5, bottom: 5, left: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis dataKey="name" tick={{ fontSize: 12 }} />
             <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
             <Tooltip />
             <Bar dataKey="value" radius={[6, 6, 0, 0]}>
+              <LabelList dataKey="value" position="top" fill="var(--foreground)" className="text-xs font-semibold" />
               {data.map((d) => <Cell key={d.key} fill={`color-mix(in oklab, ${DOC_COLOR[d.key]} 55%, var(--background))`} stroke={DOC_COLOR[d.key]} strokeWidth={1} />)}
             </Bar>
           </BarChart>
