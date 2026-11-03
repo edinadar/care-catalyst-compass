@@ -1,4 +1,5 @@
 # ClaimRight AI roadmap
+- [ ] Assign permanent formatted Case IDs to existing and new cases; update displays, copying and search; verify.
 - [x] Rename "My Portal" to "Claims Hub" in the menu, page heading and page title; verified on the live page
 - [x] Limit each document type to five saved files per case; verified fifth allowed, sixth blocked, and Re-upload available at capacity
 - [x] Keep only latest needed action points; verified two current tasks on the signed-in case and 21 passing tests
