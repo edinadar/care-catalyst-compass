@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, FileSearch, FileText, Gauge, Lightbulb, ListChecks, Quote, RefreshCw, SearchCheck, UserCheck } from "lucide-react";
+import { FileText, Gauge, Lightbulb, ListChecks, Quote, RefreshCw, SearchCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Disclaimer } from "@/components/care/badges";
 import hero from "@/assets/hero.jpg";
@@ -19,12 +19,6 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const features = [
-  { icon: ListChecks, title: "Insurer checklists", text: "Know exactly which documents your Insurance providers ask for." },
-  { icon: FileSearch, title: "AI document check", text: "Upload PDF, JPG or PNG files. We flag what's missing, unclear or inconsistent — in plain words." },
-  { icon: CheckCircle2, title: "Action checklist", text: "A short to-do list so you know what to fix before you reach the insurance desk." },
-  { icon: UserCheck, title: "Human review", text: "Anything unclear is routed to a claims reviewer instead of guessed." },
-];
 
 const aiCapabilities = [
   { icon: ListChecks, title: "Document checklist validation", text: "Cross-checks your uploaded documents against your insurer's checklist." },
@@ -62,17 +56,6 @@ export function Index() {
           <Disclaimer className="mt-8 max-w-lg" />
         </div>
         <img src={hero} alt="Patient at a hospital insurance desk with documents" className="aspect-[4/3] w-full rounded-2xl object-cover shadow-card" />
-      </section>
-      <section className="border-t bg-card">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-14 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((f) => (
-            <div key={f.title}>
-              <f.icon className="h-6 w-6 text-primary" />
-              <h3 className="mt-3 font-semibold">{f.title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{f.text}</p>
-            </div>
-          ))}
-        </div>
       </section>
       <section className="border-t">
         <div className="mx-auto max-w-7xl px-4 py-14 md:py-16">
