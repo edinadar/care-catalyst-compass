@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileText, Gauge, Lightbulb, ListChecks, Quote, RefreshCw, SearchCheck } from "lucide-react";
+import { Clock4, FileText, Gauge, HeartHandshake, Lightbulb, ListChecks, Quote, RefreshCw, SearchCheck, Users, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Disclaimer } from "@/components/care/badges";
 import hero from "@/assets/hero.jpg";
@@ -27,6 +27,13 @@ const aiCapabilities = [
   { icon: FileText, title: "Format & content verification", text: "Ensures mandatory fields — patient details, doctor information, cost estimates, policy numbers — are present and correctly formatted." },
   { icon: Lightbulb, title: "Explanation of issues", text: "Explains every problem in simple language, with actionable suggestions to fix it." },
   { icon: RefreshCw, title: "Continuous learning & improvement", text: "Refines its rules using hospital, insurer and TPA feedback." },
+];
+
+const keyBenefits = [
+  { icon: Clock4, stat: "1st", title: "Fewer avoidable delays", text: "Submissions reach the insurer desk complete on the first attempt." },
+  { icon: Zap, stat: "Secs", title: "Faster initial review", text: "AI pre-screens records in seconds, highlighting what needs human eyes." },
+  { icon: Users, stat: "Less", title: "Reduced manual effort", text: "Less back-and-forth between hospital desks, patients, and TPAs." },
+  { icon: HeartHandshake, stat: "Calm", title: "Better consistency & patient experience", text: "Peace of mind and a smoother cashless admission, every time." },
 ];
 
 export function Index() {
