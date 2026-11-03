@@ -1,4 +1,5 @@
 # ClaimRight AI roadmap
+- [x] Dashboard selections update summaries/charts and show case details; signed-in single/multiple/demo/filter/Readiness flows verified, 23 tests passed, deletion permissions preserved.
 - [x] Assign permanent formatted Case IDs through a database sequence; all 15 existing cases verified, copying/search/Readiness checked signed in, copy test passed.
 - [x] Rename "My Portal" to "Claims Hub" in the menu, page heading and page title; verified on the live page
 - [x] Limit each document type to five saved files per case; verified fifth allowed, sixth blocked, and Re-upload available at capacity

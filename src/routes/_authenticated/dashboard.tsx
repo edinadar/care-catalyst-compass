@@ -11,13 +11,14 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
-import { CaseStatusBadge, DemoBadge, Disclaimer } from "@/components/care/badges";
+import { CaseStatusBadge, DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
 import { CaseIdCell } from "@/components/care/CaseId";
 import { CaseStatusChart, ReadinessCategoryChart } from "@/components/care/charts";
 import { allNotesQuery, allValidationsQuery, casesQuery, checklistsQuery, creatorsQuery } from "@/lib/queries";
 import { CASE_STATUS_LABEL, docTypeLabel, evaluateChecklist, STATUS_LABEL } from "@/lib/readiness";
 import { useAuth } from "@/lib/auth";
 import { sortTableRows } from "@/lib/table-sort";
+import { canDeleteDashboardCase, dashboardSelection } from "@/lib/dashboard-selection";
 
 const sortColumns = [
   { key: "case_code", label: "Case ID" },
@@ -85,8 +86,10 @@ function Dashboard() {
     direction: previous?.key === key && previous.direction === "asc" ? "desc" : "asc",
   }));
 
-  const set = (k: keyof Search, v: string | undefined) =>
-    navigate({ search: (p) => ({ ...p, [k]: v && v !== "all" ? v : undefined }) });
+  const set = (k: keyof Search, v: string | undefined) => {
+    setSelected(new Set());
+    return navigate({ search: (p) => ({ ...p, [k]: v && v !== "all" ? v : undefined }) });
+  };
 
   const uniq = (k: "hospital" | "insurer" | "tpa") => [...new Set(cases.map((c) => c[k]).filter(Boolean) as string[])];
 
@@ -117,24 +120,28 @@ function Dashboard() {
     return c[sort.key];
   }, sort.direction) : perCase;
 
+  const { selectedRows: selectedDetails, scope } = dashboardSelection(perCase, selected, ({ c }) => c.id);
+  const scopedCases = scope.map(({ c }) => c);
+  const selectedCases = selectedDetails.map(({ c }) => c);
+
   // Missing optional documents never hold a case back.
   const notReady = (r: { status: string; optional?: boolean }) => r.status !== "present" && !(r.optional && r.status === "missing");
-  const docsPending = perCase.reduce((n, p) => n + p.rows.filter(notReady).length, 0);
+  const docsPending = scope.reduce((n, p) => n + p.rows.filter(notReady).length, 0);
   const problemTypes = Object.entries(
-    perCase.flatMap((p) => p.rows).filter(notReady)
+    scope.flatMap((p) => p.rows).filter(notReady)
       .reduce<Record<string, number>>((counts, row) => ({ ...counts, [row.doc_type]: (counts[row.doc_type] ?? 0) + 1 }), {}),
   ).sort((a, b) => b[1] - a[1]);
   const cards = [
-    { label: "Total cases", value: filtered.length, icon: FolderOpen },
+    { label: "Total cases", value: scopedCases.length, icon: FolderOpen },
     { label: "Documents pending", value: docsPending, icon: FileWarning },
-    { label: "Ready for review", value: filtered.filter((c) => c.status === "ready_for_review").length, icon: ClipboardCheck },
-    { label: "Human reviews pending", value: filtered.filter((c) => c.needs_human_review && c.status !== "review_complete").length, icon: UserRoundSearch },
+    { label: "Ready for review", value: scopedCases.filter((c) => c.status === "ready_for_review").length, icon: ClipboardCheck },
+    { label: "Human reviews pending", value: scopedCases.filter((c) => c.needs_human_review && c.status !== "review_complete").length, icon: UserRoundSearch },
   ];
 
   // The shared demo case is excluded from deletion; owners delete their own cases, admins any (enforced in the database too).
-  const canDelete = (c: (typeof filtered)[number]) => !c.is_demo && (isAdmin || c.patient_user_id === user?.id);
-  const deletable = filtered.filter(canDelete);
-  const showSelect = deletable.length > 0;
+  const canDelete = (c: (typeof filtered)[number]) => canDeleteDashboardCase(c, user?.id, isAdmin);
+  const showSelect = filtered.length > 0;
+  const canDeleteSelection = selectedCases.length > 0 && selectedCases.every(canDelete);
   const toggleCase = (id: string, on: boolean) =>
     setSelected((prev) => {
       const next = new Set(prev);
@@ -142,13 +149,13 @@ function Dashboard() {
       else next.delete(id);
       return next;
     });
-  const toggleAll = (on: boolean) => setSelected(on ? new Set(deletable.map((c) => c.id)) : new Set());
-  const selectedCases = filtered.filter((c) => selected.has(c.id));
+  const toggleAll = (on: boolean) => setSelected(on ? new Set(filtered.map((c) => c.id)) : new Set());
 
   const deleteSelected = async () => {
+    if (!canDeleteSelection) return;
     setDeleting(true);
     try {
-      const ids = [...selected];
+      const ids = selectedCases.map(c => c.id);
       const { data: docs } = await supabase.from("documents").select("storage_path").in("case_id", ids);
       const paths = (docs ?? []).map((d) => d.storage_path).filter(Boolean) as string[];
       if (paths.length > 0) await supabase.storage.from("case-documents").remove(paths);
@@ -174,9 +181,13 @@ function Dashboard() {
             {isAdmin ? "Admins see every case." : isReviewer ? "Cases assigned to you, plus the shared demo case." : "Only your own cases, plus the shared demo case."}
           </p>
         </div>
+        <div className="flex items-center gap-3" aria-live="polite">
+          <span className="text-sm text-muted-foreground">{selectedCases.length ? `${selectedCases.length} selected case${selectedCases.length === 1 ? "" : "s"}` : `${filtered.length} cases`}</span>
+          {selectedCases.length > 0 && <Button variant="outline" size="sm" onClick={() => setSelected(new Set())}>Clear selection</Button>}
+        </div>
       </div>
 
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="Case summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((c) => (
           <Card key={c.label} className="p-4 text-center shadow-card">
             <div className="flex items-center justify-center gap-2 text-muted-foreground">
@@ -199,10 +210,10 @@ function Dashboard() {
           <FilterSelect label="TPA" allLabel="All TPAs" value={search.tpa} options={uniq("tpa")} onChange={(v) => set("tpa", v)} />
           <FilterSelect label="Status" allLabel="All statuses" value={search.status} options={Object.keys(CASE_STATUS_LABEL)} labels={CASE_STATUS_LABEL} onChange={(v) => set("status", v)} />
         </div>
-        {showSelect && selected.size > 0 && (
-          <div className="mb-3 flex items-center justify-between gap-3 rounded-md border border-danger/30 bg-danger/5 px-3 py-2">
-            <span className="text-sm font-medium">{selected.size} case{selected.size === 1 ? "" : "s"} selected</span>
-            <Button size="sm" variant="destructive" onClick={() => setConfirmOpen(true)}>
+        {selectedCases.length > 0 && (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/30 bg-primary-soft px-3 py-2">
+            <span className="text-sm font-medium">{selectedCases.length} case{selectedCases.length === 1 ? "" : "s"} selected</span>
+            <Button size="sm" variant="destructive" disabled={!canDeleteSelection} title={!canDeleteSelection ? "Demo cases and cases you do not own cannot be deleted." : undefined} onClick={() => setConfirmOpen(true)}>
               <Trash2 className="mr-1.5 h-4 w-4" /> Delete selected
             </Button>
           </div>
@@ -215,7 +226,7 @@ function Dashboard() {
                   <TableHead className="w-10">
                     <Checkbox
                       aria-label="Select all cases"
-                      checked={deletable.length > 0 && deletable.every((c) => selected.has(c.id))}
+                      checked={selectedCases.length === filtered.length ? true : selectedCases.length > 0 ? "indeterminate" : false}
                       onCheckedChange={(v) => toggleAll(v === true)}
                     />
                   </TableHead>
@@ -240,12 +251,14 @@ function Dashboard() {
                 <TableRow><TableCell colSpan={showSelect ? 11 : 10} className="py-8 text-center text-muted-foreground">No cases match these filters.</TableCell></TableRow>
               )}
               {sortedCases.map(({ c }) => (
-                <TableRow key={c.id} data-state={selected.has(c.id) ? "selected" : undefined}>
+                <TableRow key={c.id} className="cursor-pointer" data-state={selected.has(c.id) ? "selected" : undefined} onClick={(event) => {
+                  if (event.target instanceof Element && event.target.closest("button, a, input, [role=checkbox]")) return;
+                  toggleCase(c.id, !selected.has(c.id));
+                }}>
                   {showSelect && (
                     <TableCell>
                       <Checkbox
                         aria-label={`Select case ${c.patient_name}`}
-                        disabled={!canDelete(c)}
                         checked={selected.has(c.id)}
                         onCheckedChange={(v) => toggleCase(c.id, v === true)}
                       />
@@ -270,8 +283,8 @@ function Dashboard() {
                   <TableCell className="max-w-56">
                     {latestNote.get(c.id) ? (
                       <div className="text-xs">
-                        <p className="line-clamp-2" title={latestNote.get(c.id)!.note}>{latestNote.get(c.id)!.note}</p>
-                        <p className="mt-0.5 text-[10px] text-muted-foreground">{latestNote.get(c.id)!.reviewer_name ?? "Team"} · {new Date(latestNote.get(c.id)!.created_at).toLocaleDateString()}</p>
+                        <p className="line-clamp-2" title={latestNote.get(c.id)?.note}>{latestNote.get(c.id)?.note}</p>
+                        <p className="mt-0.5 text-[10px] text-muted-foreground">{latestNote.get(c.id)?.reviewer_name ?? "Team"} · {new Date(latestNote.get(c.id)?.created_at ?? "").toLocaleDateString()}</p>
                       </div>
                     ) : (
                       <span className="text-xs text-muted-foreground">—</span>
@@ -292,8 +305,8 @@ function Dashboard() {
 
 
       <section className="grid gap-4 lg:grid-cols-3">
-        <CaseStatusChart cases={filtered} />
-        <ReadinessCategoryChart statuses={perCase.flatMap((p) => p.rows.map((r) => r.status))} />
+        <CaseStatusChart cases={scopedCases} />
+        <ReadinessCategoryChart statuses={scope.flatMap((p) => p.rows.filter(r => !(r.optional && r.status === "missing")).map((r) => r.status))} />
         <Card className="p-5 shadow-card">
           <h3 className="font-semibold">Documents most often not ready</h3>
           <ul className="mt-3 space-y-2">
@@ -303,6 +316,42 @@ function Dashboard() {
           <p className="mt-3 text-[11px] text-muted-foreground">Includes fictional demo data. Categories: {Object.values(STATUS_LABEL).join(", ")}.</p>
         </Card>
       </section>
+
+      {selectedDetails.length > 0 && (
+        <section aria-label="Selected case details" className="space-y-4 border-t pt-5">
+          <h2 className="text-xl font-semibold">Selected case details</h2>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {selectedDetails.map(({ c, rows }) => (
+              <Card key={c.id} className="min-w-0 space-y-4 p-5 shadow-card">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <CaseIdCell code={c.case_code} />
+                    <h3 className="mt-1 break-words font-semibold">{c.patient_name}</h3>
+                    {c.is_demo && <DemoBadge label="Demo case" />}
+                  </div>
+                  <div className="flex flex-col items-end gap-1">
+                    <span className="text-2xl font-bold text-primary">{c.readiness_score}%</span>
+                    <CaseStatusBadge status={c.status} />
+                  </div>
+                </div>
+                <dl className="grid grid-cols-2 gap-3 text-sm">
+                  {[
+                    ["Created by", c.patient_user_id ? creators.get(c.patient_user_id) : null],
+                    ["Hospital", c.hospital], ["Insurer", c.insurer], ["TPA", c.tpa],
+                    ["Admission", c.admission_date], ["Human review", c.needs_human_review ? "Required" : "Not required"],
+                  ].map(([label, value]) => <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="break-words">{value || "—"}</dd></div>)}
+                </dl>
+                <ul className="divide-y border-y">
+                  {rows.map(r => <li key={r.doc_type} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><span>{r.label}</span>{r.optional && r.status === "missing" ? <span className="text-xs text-muted-foreground">Optional</span> : <StatusBadge status={r.status} />}</li>)}
+                  {rows.length === 0 && <li className="py-2 text-sm text-muted-foreground">No matching insurer checklist.</li>}
+                </ul>
+                {latestNote.get(c.id) && <div className="text-sm"><p className="text-xs text-muted-foreground">Latest note</p><p className="whitespace-pre-wrap break-words">{latestNote.get(c.id)?.note}</p></div>}
+                <Button asChild size="sm"><Link to="/readiness" search={{ caseId: c.id }}>Readiness Check</Link></Button>
+              </Card>
+            ))}
+          </div>
+        </section>
+      )}
 
       <Disclaimer />
       <div className="border-t pt-3">

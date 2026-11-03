@@ -11,7 +11,7 @@
 
 ## ClaimRight AI architecture
 - Database-assigned case_code uses a non-cycling sequence; UUIDs stay internal. Why: unique IDs and intact links.
-- Table sorting uses a tested pure comparator. Why: numeric/date order and missing values stay consistent.
+- Table sorting and Dashboard selection use tested pure helpers; selection scopes charts, totals and details to visible cases, independently of deletion rights. Why: consistent ordering and safe inspection.
 - Generated action items have document provenance and are replaced atomically through replace_document_actions; replacement clears them and deletion cascades. The shared case query shows only latest outstanding, deduplicated actions for current non-present documents. Why: repeated checks must not accumulate obsolete tasks or discard another document's needed actions.
 - All uploaded documents use the same AI readiness checks; sample metadata never overrides status or confidence, and results record AI provenance. Why: sample labels must not bypass document checks; readiness is not authenticity verification.
 - Access control lives in database RLS (can_view_case/can_edit_case, roles in user_roles + has_role); UI queries never filter by role. Why: backend must enforce permissions.
@@ -22,7 +22,7 @@
 - Upload deletion uses case edit RLS, removes files and linked validation results before document records, and excludes no-file demo rows; selection resets on case changes. Why: no stale readiness results or carried-over selection.
 - The activity log has its own authenticated page linked from the Dashboard; its query relies on existing RLS. Why: keep Dashboard compact without exposing private activity.
 - There is no standalone Analytics page; /analytics redirects to the Dashboard, where the charts live. Why: one place for trends.
-- Coverage references are normalized into read-only coverage tables with source-row provenance; both claim forms share CoverageFields and pure coverage rules, and exact insurer labels retain source qualifiers. A database trigger validates inserts, selection changes and review/readiness escalation without exempting admins or demos; unlisted legacy rows stay readable and may receive non-escalating updates. Why: only source-listed requests are permitted without rewriting historical cases.
+- Coverage uses read-only source-linked tables, shared CoverageFields and pure rules preserving insurer qualifiers. A trigger validates inserts, selection changes and escalation, including admins/demos; unlisted legacy rows allow non-escalating updates. Why: enforce source-listed requests without rewriting history.
 - CoverageFields displays stored selections explicitly without adding unlisted options and ignores empty dropdown events. Why: dependent option remounts must not erase saved case details; historical unsupported values stay visible for correction.
 - Case deletion: owners delete their own cases and admins any case; the demo case is never deletable. The Dashboard removes storage files before deleting the case row, which cascades to child tables. Why: shared demo data must survive, and orphaned bucket files must not pile up.
 - Case notes live in reviewer_notes: reviewers/admins via the existing policy, case owners via "owners write notes" (own non-demo cases only). The Readiness page has the editor; the Dashboard shows the latest note per case. Why: one notes stream shared by patients and reviewers, enforced by RLS.
