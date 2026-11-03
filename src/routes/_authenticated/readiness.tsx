@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { CasePicker } from "@/components/care/CasePicker";
+import { CaseIdCell } from "@/components/care/CaseId";
 import { CaseUploads } from "@/components/care/CaseUploads";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CaseStatusBadge, DemoBadge, Disclaimer, StatusBadge } from "@/components/care/badges";
@@ -117,6 +118,7 @@ function Readiness({ caseId }: { caseId: string }) {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-xl font-bold">{c.patient_name}</h2>
+              <CaseIdCell code={c.case_code} />
               {c.is_demo && <DemoBadge label="Demo case — simulated results" />}
             </div>
             <p className="text-sm text-muted-foreground">{c.hospital} · {c.insurer}{c.tpa ? ` · ${c.tpa}` : ""} · Admission {c.admission_date ?? "TBC"}</p>

@@ -6,13 +6,13 @@ export function CasePicker({ value, onChange }: { value?: string | undefined; on
   const { data } = useSuspenseQuery(casesQuery);
   return (
     <Select {...(value ? { value } : {})} onValueChange={onChange}>
-      <SelectTrigger className="w-full sm:w-80 bg-card">
+       <SelectTrigger className="w-full sm:w-auto sm:min-w-80 sm:max-w-full bg-card">
         <SelectValue placeholder="Choose a case" />
       </SelectTrigger>
       <SelectContent>
         {data.map((c) => (
           <SelectItem key={c.id} value={c.id}>
-            {c.patient_name} · {c.hospital}
+            {c.case_code} · {c.patient_name} · {c.hospital}
           </SelectItem>
         ))}
       </SelectContent>

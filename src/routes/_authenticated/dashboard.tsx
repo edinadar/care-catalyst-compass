@@ -74,7 +74,7 @@ function Dashboard() {
   const q = search.q?.trim().toLowerCase();
   const filtered = cases.filter(
     (c) =>
-      (!q || c.patient_name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q)) &&
+      (!q || c.patient_name.toLowerCase().includes(q) || c.case_code?.toLowerCase().includes(q) || c.id.toLowerCase().includes(q)) &&
       (!search.hospital || c.hospital === search.hospital) &&
       (!search.insurer || c.insurer === search.insurer) &&
       (!search.tpa || c.tpa === search.tpa) &&
@@ -223,7 +223,7 @@ function Dashboard() {
                       />
                     </TableCell>
                   )}
-                  <TableCell className="whitespace-nowrap"><CaseIdCell id={c.id} /></TableCell>
+                  <TableCell className="whitespace-nowrap"><CaseIdCell code={c.case_code} /></TableCell>
                   <TableCell className="font-medium">
                     <div>{c.patient_name}</div>
                     {c.is_demo && <DemoBadge label="Demo case" />}
