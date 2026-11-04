@@ -79,9 +79,17 @@ export async function analyzeDocumentWithAI(args: {
         content: [
           {
             type: "text",
-            text: `Expected document: ${args.expectedDocType}\nChecklist guidance: ${args.checklistGuidance}\nCase details: ${args.caseContext}`,
+            text:
+              `Expected document: ${args.expectedDocType}\nChecklist guidance: ${args.checklistGuidance}\nCase details: ${args.caseContext}` +
+              (args.counterpart
+                ? `\nA second attachment is the case's ${args.counterpart.docType} document, provided only for cross-checking. ` +
+                  `Compare the date of birth (DOB) shown on the expected document with the DOB on this ${args.counterpart.docType} document. ` +
+                  `If both show a DOB and they differ, set status needs_attention and explain the mismatch in plain words. ` +
+                  `If either document shows no readable DOB, do not penalise; note it only when the checklist guidance requires a DOB.`
+                : ""),
           },
           filePart,
+          ...(counterpartPart ? [counterpartPart] : []),
         ],
       },
     ],
