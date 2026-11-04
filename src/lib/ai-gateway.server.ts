@@ -37,6 +37,7 @@ export async function analyzeDocumentWithAI(args: {
   expectedDocType: string;
   caseContext: string;
   checklistGuidance: string;
+  counterpart?: { base64: string; mime: string; fileName: string; docType: string };
 }): Promise<Analysis> {
   const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) throw new Error("AI is not configured");
@@ -47,10 +48,15 @@ export async function analyzeDocumentWithAI(args: {
     fetch: runIdFetch(),
   });
 
-  const filePart =
-    args.mime === "application/pdf"
-      ? ({ type: "file", filename: args.fileName, data: args.base64, mediaType: "application/pdf" } as const)
-      : ({ type: "image", image: new URL(`data:${args.mime};base64,${args.base64}`) } as const);
+  const toFilePart = (base64: string, mime: string, fileName: string) =>
+    mime === "application/pdf"
+      ? ({ type: "file", filename: fileName, data: base64, mediaType: "application/pdf" } as const)
+      : ({ type: "image", image: new URL(`data:${mime};base64,${base64}`) } as const);
+
+  const filePart = toFilePart(args.base64, args.mime, args.fileName);
+  const counterpartPart = args.counterpart
+    ? toFilePart(args.counterpart.base64, args.counterpart.mime, args.counterpart.fileName)
+    : null;
 
   const result = streamText({
     model: provider.responses("openai/gpt-6-astra") as never,
@@ -73,9 +79,17 @@ export async function analyzeDocumentWithAI(args: {
         content: [
           {
             type: "text",
-            text: `Expected document: ${args.expectedDocType}\nChecklist guidance: ${args.checklistGuidance}\nCase details: ${args.caseContext}`,
+            text:
+              `Expected document: ${args.expectedDocType}\nChecklist guidance: ${args.checklistGuidance}\nCase details: ${args.caseContext}` +
+              (args.counterpart
+                ? `\nA second attachment is the case's ${args.counterpart.docType} document, provided only for cross-checking. ` +
+                  `Compare the date of birth (DOB) shown on the expected document with the DOB on this ${args.counterpart.docType} document. ` +
+                  `If both show a DOB and they differ, set status needs_attention and explain the mismatch in plain words. ` +
+                  `If either document shows no readable DOB, do not penalise; note it only when the checklist guidance requires a DOB.`
+                : ""),
           },
           filePart,
+          ...(counterpartPart ? [counterpartPart] : []),
         ],
       },
     ],

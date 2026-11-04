@@ -28,12 +28,43 @@ export const analyzeDocument = createServerFn({ method: "POST" })
         ? `Approved photo IDs: ${approvedIdListText()}. If the ID shown is not one of these and the checklist guidance above does not name another accepted ID, set status needs_attention and explain in plain words that this ID is not on the accepted list. An approved ID that is expired, unreadable, or whose name differs from the policy is also needs_attention.`
         : "";
 
+    const toBase64 = async (blob: Blob) => {
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return btoa(bin);
+    };
+
     const { data: file, error: dlErr } = await supabase.storage.from("case-documents").download(doc.storage_path);
     if (dlErr || !file) throw new Error("Could not read the file");
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    let bin = "";
-    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    const base64 = btoa(bin);
+    const base64 = await toBase64(file);
+
+    // Photo ID and Insurance card are cross-checked for a matching date of birth.
+    const COUNTERPART_TYPE: Record<string, string> = { id_proof: "insurance_card", insurance_card: "id_proof" };
+    let counterpart: { base64: string; mime: string; fileName: string; docType: string } | undefined;
+    const counterpartType = COUNTERPART_TYPE[doc.doc_type];
+    if (counterpartType) {
+      const { data: others } = await supabase
+        .from("documents")
+        .select("id, storage_path, mime_type, file_name, created_at")
+        .eq("case_id", c.id)
+        .eq("doc_type", counterpartType)
+        .not("storage_path", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(1);
+      const other = others?.[0];
+      if (other?.storage_path && other.mime_type) {
+        const { data: otherFile } = await supabase.storage.from("case-documents").download(other.storage_path);
+        if (otherFile) {
+          counterpart = {
+            base64: await toBase64(otherFile),
+            mime: other.mime_type,
+            fileName: other.file_name ?? "document",
+            docType: counterpartType === "id_proof" ? "Photo ID" : "Insurance card",
+          };
+        }
+      }
+    }
 
     const { analyzeDocumentWithAI } = await import("./ai-gateway.server");
     let analysis: DocumentAnalysis;
@@ -45,6 +76,7 @@ export const analyzeDocument = createServerFn({ method: "POST" })
           expectedDocType: doc.doc_type,
           caseContext: `Patient ${c.patient_name}; hospital ${c.hospital}; insurer ${c.insurer}; TPA ${c.tpa ?? "none"}; policy ${c.policy_number ?? "unknown"}; admission ${c.admission_date ?? "unknown"}; procedure ${c.procedure_name ?? "unknown"}; estimate ₹${c.estimated_cost ?? "unknown"}`,
           checklistGuidance: [guidance, approvedIdRule].filter(Boolean).join("; ") || "No specific guidance",
+          ...(counterpart ? { counterpart } : {}),
         });
     } catch (e: unknown) {
       const status = (e as { statusCode?: number })?.statusCode;
