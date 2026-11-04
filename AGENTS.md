@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## ClaimRight AI architecture
-- Database-assigned case_code uses a non-cycling sequence; UUIDs stay internal. Why: unique IDs and intact links.
+- Database-assigned case_code uses a non-cycling sequence; UUIDs stay internal. Why: unique IDs, intact links.
 - Table sorting and Dashboard selection use tested pure helpers; selection scopes charts, totals and details to visible cases, independently of deletion rights. Why: consistent ordering, safe inspection.
 - Generated action items have document provenance and are replaced atomically through replace_document_actions; replacement clears them and deletion cascades. The shared case query shows only latest outstanding, deduplicated actions for current non-present documents. Why: repeated checks must not accumulate obsolete tasks or discard another document's actions.
 - All uploaded documents use the same AI readiness checks; sample metadata never overrides status or confidence, and results record AI provenance. Why: sample labels must not bypass checks; readiness is not authenticity verification.
@@ -32,4 +32,4 @@
 - Upload limits use document-upload-limit.ts and a database trigger serializing slots per case. Re-upload uses document-replacement.ts to replace in place, clear checks, remove the old file and reanalyze; failed updates discard the new file. Why: enforce limits across clients without extra slots or lost originals.
 - Document check messages use the tested toResultPoints splitter and shared ResultPoints component in Readiness, saved uploads and reviewer findings. Why: consistent readable bullets.
 - The ClaimRight Assistant chat widget (src/components/care/AssistantChat.tsx) floats bottom-right on every page; it streams through src/routes/api/chat.ts → src/lib/chat.server.ts (openai/gpt-6-astra, Responses). One conversation, no persistence, by user choice. Why: app help assistant; keep its prompt in sync with app rules (optional docs, approved IDs, 5-file limit).
-- Photo ID and Insurance card are cross-checked for a matching date of birth: analyze.functions.ts attaches the latest counterpart file to the AI check, and both checklist guidance lines require the DOB match. Why: one insurer-mandated consistency rule enforced everywhere.
+- Photo ID and Insurance card are cross-checked for a matching date of birth: analyze.functions.ts attaches the latest counterpart file to the AI check, and both guidance lines require the DOB match. Why: one consistency rule enforced everywhere.
