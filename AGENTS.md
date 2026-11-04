@@ -17,7 +17,7 @@
 - Access control lives in database RLS (can_view_case/can_edit_case, roles in user_roles + has_role); UI queries never filter by role. Why: backend enforces permissions.
 - Demo rows use is_demo=true: readable by every signed-in user, editable only by admins. Why: shared fictional sample.
 - A guard_case_update trigger stops non-admins from changing ownership or reviewer assignment, and stops non-assigned users from setting review statuses.
-- Readiness rules are pure functions in src/lib/readiness.ts with tests beside them. AI document analysis runs in a server function (src/lib/analyze.functions.ts) that acts as the signed-in user.
+- Readiness rules are pure functions in src/lib/readiness.ts with tests beside them. AI analysis runs in a server function (src/lib/analyze.functions.ts) acting as the signed-in user.
 - Uploaded files go in the private case-documents bucket at path <case_id>/<file>; storage policies reuse the case access functions.
 - Upload deletion uses case edit RLS, removes files and linked validation results before document records, and excludes no-file demo rows; selection resets on case changes. Why: no stale results or carried-over selection.
 - The activity log has its own authenticated page linked from the Dashboard; its query relies on existing RLS. Why: keep Dashboard compact without exposing activity.
