@@ -31,7 +31,6 @@ describe("check result bullet points", () => {
       "The BRT Nation Photo ID card is on the provided accepted list.",
       "The photograph and details are readable, and the name Meena Kumari matches the case.",
       "No expiry date or visible inconsistency is shown.",
-      "This readiness check does not verify authenticity or identity with the issuing authority.",
     ]);
   });
   it("splits a semicolon clause into its own point", () => {
