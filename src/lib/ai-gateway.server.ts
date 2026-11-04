@@ -37,6 +37,7 @@ export async function analyzeDocumentWithAI(args: {
   expectedDocType: string;
   caseContext: string;
   checklistGuidance: string;
+  counterpart?: { base64: string; mime: string; fileName: string; docType: string };
 }): Promise<Analysis> {
   const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) throw new Error("AI is not configured");
