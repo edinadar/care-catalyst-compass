@@ -22,6 +22,9 @@ const ABBREVIATIONS = new Set([
 
 const TERMINATORS = new Set([".", "!", "?", ";"]);
 
+// Hide generic caveats in previously saved checks, without hiding concrete document issues.
+const AUTHENTICITY_CAVEAT = /\b(?:does\s+not|do\s+not|cannot|can\s+not|can't|doesn't|not\s+able\s+to)\s+(?:independently\s+)?(?:verify|establish|confirm|validate|authenticate)\b[^.!?;]*\b(?:authenticity|identity\s+with\s+(?:the|an)\s+issuing\s+authority)\b/i;
+
 function splitSentences(line: string): string[] {
   const points: string[] = [];
   let start = 0;
@@ -53,5 +56,5 @@ export function toResultPoints(text: string | null | undefined): string[] {
     .split(/\n+/)
     .flatMap((line) => splitSentences(line.replace(/^\s*(?:[-*•]\s*)+/, "")))
     .map((point) => point.trim())
-    .filter(Boolean);
+    .filter((point) => Boolean(point) && !AUTHENTICITY_CAVEAT.test(point));
 }
