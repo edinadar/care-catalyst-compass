@@ -76,7 +76,7 @@ export const analyzeDocument = createServerFn({ method: "POST" })
           expectedDocType: doc.doc_type,
           caseContext: `Patient ${c.patient_name}; hospital ${c.hospital}; insurer ${c.insurer}; TPA ${c.tpa ?? "none"}; policy ${c.policy_number ?? "unknown"}; admission ${c.admission_date ?? "unknown"}; procedure ${c.procedure_name ?? "unknown"}; estimate ₹${c.estimated_cost ?? "unknown"}`,
           checklistGuidance: [guidance, approvedIdRule].filter(Boolean).join("; ") || "No specific guidance",
-          counterpart,
+          ...(counterpart ? { counterpart } : {}),
         });
     } catch (e: unknown) {
       const status = (e as { statusCode?: number })?.statusCode;
