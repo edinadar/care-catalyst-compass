@@ -50,7 +50,7 @@ export function Index() {
     <main>
       <section className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 md:grid-cols-2 md:py-10">
         <div>
-          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-primary">Cashless pre-authorisation, prepared</p>
+          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-primary">AI-POWERED CASHLESS PRE-AUTHORISATION READINESS</p>
           <h1 className="text-4xl font-bold leading-tight md:text-5xl">Walk into admission with every document ready.</h1>
           <p className="mt-3 max-w-lg text-lg text-muted-foreground">
             Identify documentation gaps, check inconsistencies and prepare complete, consistent cashless pre-authorisation requests.
