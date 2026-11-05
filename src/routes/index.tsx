@@ -53,8 +53,7 @@ export function Index() {
           <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-primary">Cashless pre-authorisation, prepared</p>
           <h1 className="text-4xl font-bold leading-tight md:text-5xl">Walk into admission with every document ready.</h1>
           <p className="mt-3 max-w-lg text-lg text-muted-foreground">
-            ClaimRight AI checks your insurance card, ID, pre-auth form, prescriptions, reports and cost estimate against
-            your insurer's checklist.
+            Identify documentation gaps, check inconsistencies and prepare complete, consistent cashless pre-authorisation requests.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             {loading ? (
