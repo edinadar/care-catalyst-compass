@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Clock4, FileText, Gauge, HeartHandshake, Lightbulb, ListChecks, Quote, RefreshCw, SearchCheck, Users, Zap } from "lucide-react";
+import { Clock4, FileText, FileX, Gauge, GitCompare, HeartHandshake, Lightbulb, ListChecks, Quote, RefreshCw, SearchCheck, Stethoscope, TimerOff, Users, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Disclaimer } from "@/components/care/badges";
 import hero from "@/assets/hero.jpg";
@@ -19,6 +19,14 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+
+const problems = [
+  { icon: FileX, title: "Missing Documentation", text: "Required papers never reach the desk." },
+  { icon: Stethoscope, title: "Weak Medical Justification", text: "Clinical notes don't back the request." },
+  { icon: GitCompare, title: "Inconsistent Information", text: "Same patient, different details." },
+  { icon: RefreshCw, title: "Manual Review & Rework", text: "The same files checked again and again." },
+  { icon: TimerOff, title: "Avoidable Delays", text: "Care waits on paperwork." },
+];
 
 const aiCapabilities = [
   { icon: ListChecks, title: "Document checklist validation", text: "Cross-checks your uploaded documents against your insurer's checklist." },
