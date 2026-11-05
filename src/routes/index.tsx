@@ -61,7 +61,7 @@ export function Index() {
               <div className="h-11 w-48 animate-pulse rounded-md bg-secondary" aria-hidden="true" />
             ) : user ? (
               <>
-                <Button asChild size="lg"><Link to="/portal">Create New Case</Link></Button>
+                <Button asChild size="lg"><Link to="/portal">Get Started</Link></Button>
                 <Button asChild size="lg" className="bg-primary-bright text-primary-foreground hover:bg-primary-bright/90"><Link to="/dashboard">Open dashboard</Link></Button>
               </>
             ) : (
