@@ -62,7 +62,7 @@ export function Index() {
             ) : user ? (
               <>
                 <Button asChild size="lg"><Link to="/portal">Get Started</Link></Button>
-                <Button asChild size="lg" className="bg-primary-bright text-primary-foreground hover:bg-primary-bright/90"><Link to="/dashboard">Open dashboard</Link></Button>
+                <Button asChild size="lg" className="bg-primary-bright text-primary-foreground hover:bg-primary-bright/90"><Link to="/dashboard">Open Dashboard</Link></Button>
               </>
             ) : (
               <Button asChild size="lg"><Link to="/auth">Create an account</Link></Button>
