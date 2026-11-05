@@ -29,12 +29,12 @@ const problems = [
 ];
 
 const aiCapabilities = [
-  { icon: ListChecks, title: "Document checklist validation", text: "Cross-checks your uploaded documents against your insurer's checklist." },
-  { icon: SearchCheck, title: "Missing information detection", text: "Flags missing signatures, dates and other critical fields before you submit." },
-  { icon: Gauge, title: "Readiness scoring", text: "Quantifies how ready your submission is before the hospital desk review." },
-  { icon: FileText, title: "Format & content verification", text: "Ensures mandatory fields — patient details, doctor information, cost estimates, policy numbers — are present & correctly formatted." },
-  { icon: Lightbulb, title: "Explanation of issues", text: "Explains every problem in simple language, with actionable suggestions to fix it." },
-  { icon: RefreshCw, title: "Continuous learning & improvement", text: "Refines its rules using hospital, insurer and TPA feedback." },
+  { icon: ListChecks, title: "Checklist validation", text: "Matches uploads to your insurer's checklist." },
+  { icon: SearchCheck, title: "Missing info detection", text: "Flags missing signatures and dates." },
+  { icon: Gauge, title: "Readiness scoring", text: "Scores your submission before review." },
+  { icon: FileText, title: "Format verification", text: "Checks mandatory fields are filled." },
+  { icon: Lightbulb, title: "Issue explanation", text: "Plain-language fixes for every flag." },
+  { icon: RefreshCw, title: "Continuous learning", text: "Improves with hospital and TPA feedback." },
 ];
 
 const keyBenefits = [
@@ -93,14 +93,14 @@ export function Index() {
         <div className="mx-auto max-w-7xl px-4 py-10">
           <h2 className="text-center text-2xl font-bold tracking-tight md:text-3xl">What the AI does</h2>
           <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">
-            Six ways ClaimRight AI prepares your documents before the insurance desk ever sees them.
+            Six checks before the insurance desk ever sees your files.
           </p>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
             {aiCapabilities.map((c) => (
-              <div key={c.title} className="rounded-xl border bg-card p-5 shadow-card">
-                <c.icon className="h-6 w-6 text-primary" aria-hidden="true" />
-                <h3 className="mt-2.5 font-semibold">{c.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{c.text}</p>
+              <div key={c.title} className="rounded-xl border bg-card p-3 shadow-card">
+                <c.icon className="h-5 w-5 text-primary" aria-hidden="true" />
+                <h3 className="mt-2 text-sm font-semibold leading-snug">{c.title}</h3>
+                <p className="mt-1 text-xs text-muted-foreground">{c.text}</p>
               </div>
             ))}
           </div>
