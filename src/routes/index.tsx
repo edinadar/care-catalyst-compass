@@ -93,14 +93,14 @@ export function Index() {
         <div className="mx-auto max-w-7xl px-4 py-10">
           <h2 className="text-center text-2xl font-bold tracking-tight md:text-3xl">What the AI does</h2>
           <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">
-            Six ways ClaimRight AI prepares your documents before the insurance desk ever sees them.
+            Six checks before the insurance desk ever sees your files.
           </p>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
             {aiCapabilities.map((c) => (
-              <div key={c.title} className="rounded-xl border bg-card p-5 shadow-card">
-                <c.icon className="h-6 w-6 text-primary" aria-hidden="true" />
-                <h3 className="mt-2.5 font-semibold">{c.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{c.text}</p>
+              <div key={c.title} className="rounded-xl border bg-card p-3 shadow-card">
+                <c.icon className="h-5 w-5 text-primary" aria-hidden="true" />
+                <h3 className="mt-2 text-sm font-semibold leading-snug">{c.title}</h3>
+                <p className="mt-1 text-xs text-muted-foreground">{c.text}</p>
               </div>
             ))}
           </div>
