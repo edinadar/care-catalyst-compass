@@ -32,7 +32,7 @@ const aiCapabilities = [
   { icon: ListChecks, title: "Document checklist validation", text: "Cross-checks your uploaded documents against your insurer's checklist." },
   { icon: SearchCheck, title: "Missing information detection", text: "Flags missing signatures, dates and other critical fields before you submit." },
   { icon: Gauge, title: "Readiness scoring", text: "Quantifies how ready your submission is before the hospital desk review." },
-  { icon: FileText, title: "Format & content verification", text: "Ensures mandatory fields — patient details, doctor information, cost estimates, policy numbers — are present and correctly formatted." },
+  { icon: FileText, title: "Format & content verification", text: "Ensures mandatory fields — patient details, doctor information, cost estimates, policy numbers — are present & correctly formatted." },
   { icon: Lightbulb, title: "Explanation of issues", text: "Explains every problem in simple language, with actionable suggestions to fix it." },
   { icon: RefreshCw, title: "Continuous learning & improvement", text: "Refines its rules using hospital, insurer and TPA feedback." },
 ];
