@@ -67,7 +67,7 @@ export function Index() {
               <Button asChild size="lg"><Link to="/auth">Create an account</Link></Button>
             )}
           </div>
-          <Disclaimer className="mt-6 max-w-lg" />
+          <Disclaimer className="mt-6 max-w-2xl" />
         </div>
         <img src={hero} alt="Patient at a hospital insurance desk with documents" className="aspect-[4/3] w-full rounded-2xl object-cover shadow-card" />
       </section>
