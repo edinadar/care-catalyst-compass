@@ -74,6 +74,23 @@ export function Index() {
       </section>
       <section className="border-t">
         <div className="mx-auto max-w-7xl px-4 py-10">
+          <h2 className="text-center text-2xl font-bold tracking-tight md:text-3xl">The Problem: Documentation Gaps in Prior Authorisation</h2>
+          <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">
+            Where cashless requests stall before the insurer ever sees them.
+          </p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {problems.map((p) => (
+              <div key={p.title} className="rounded-xl border bg-card p-4 shadow-card">
+                <p.icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                <h3 className="mt-2 text-sm font-semibold leading-snug">{p.title}</h3>
+                <p className="mt-1 text-xs text-muted-foreground">{p.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="border-t">
+        <div className="mx-auto max-w-7xl px-4 py-10">
           <h2 className="text-center text-2xl font-bold tracking-tight md:text-3xl">What the AI does</h2>
           <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">
             Six ways ClaimRight AI prepares your documents before the insurance desk ever sees them.
