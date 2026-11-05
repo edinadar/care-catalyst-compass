@@ -48,7 +48,7 @@ export function Index() {
   const { user, loading } = useAuth();
   return (
     <main>
-      <section className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 md:grid-cols-2 md:py-10">
+      <section className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 md:grid-cols-[1.6fr_1fr] md:py-10">
         <div>
           <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-primary">AI-POWERED CASHLESS PRE-AUTHORISATION READINESS</p>
           <h1 className="text-4xl font-bold leading-tight md:text-5xl">Walk into admission with every document ready.</h1>
