@@ -52,7 +52,6 @@ export function AppHeader() {
     { to: "/portal", label: "Claims Hub" },
     { to: "/readiness", label: "Readiness" },
     { to: "/dashboard", label: "Dashboard" },
-    ...(isReviewer || isAdmin ? [{ to: "/reviewer", label: "Reviewer" }] : []),
     ...(isAdmin ? [{ to: "/admin", label: "Admin" }] : []),
   ] as const;
 
